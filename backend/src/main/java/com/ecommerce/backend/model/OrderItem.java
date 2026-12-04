@@ -20,6 +20,9 @@ public class OrderItem {
     @NotBlank(message = "SKU không được để trống")
     private String sku;
 
+    private String variantSku;
+    private String variantLabel;
+
     @NotBlank(message = "Tên sản phẩm không được để trống")
     private String productName;
 
@@ -149,5 +152,21 @@ public class OrderItem {
 
     public void setTotalPrice(BigDecimal totalPrice) {
         this.totalPrice = totalPrice;
+    }
+
+    public String getVariantSku() {
+        return variantSku;
+    }
+
+    public void setVariantSku(String variantSku) {
+        this.variantSku = variantSku;
+    }
+
+    public String getVariantLabel() {
+        return variantLabel;
+    }
+
+    public void setVariantLabel(String variantLabel) {
+        this.variantLabel = variantLabel;
     }
 }

@@ -15,6 +15,9 @@ public class AddToCartRequest {
     @Max(value = 10, message = "Số lượng mua tối đa cho mỗi sản phẩm là 10")
     private Integer quantity = 1;
 
+    private String variantSku;
+    private String variantLabel;
+
     public AddToCartRequest() {}
 
     public AddToCartRequest(String productId, Integer quantity) {
@@ -36,5 +39,21 @@ public class AddToCartRequest {
 
     public void setQuantity(Integer quantity) {
         this.quantity = quantity;
+    }
+
+    public String getVariantSku() {
+        return variantSku;
+    }
+
+    public void setVariantSku(String variantSku) {
+        this.variantSku = variantSku;
+    }
+
+    public String getVariantLabel() {
+        return variantLabel;
+    }
+
+    public void setVariantLabel(String variantLabel) {
+        this.variantLabel = variantLabel;
     }
 }

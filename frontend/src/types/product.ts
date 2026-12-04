@@ -56,6 +56,18 @@ export interface LaptopAttributes {
   [key: string]: unknown;
 }
 
+export interface ProductVariant {
+  sku: string;
+  label: string;
+  color?: string;
+  colorHex?: string;
+  ramGb?: number;
+  storageGb?: number;
+  listPrice?: number;
+  salePrice?: number;
+  stock?: number;
+}
+
 export interface Product {
   id: string;
   sku: string;
@@ -78,6 +90,8 @@ export interface Product {
   tags: string[];
   attributes?: LaptopAttributes;
   ratingSummary?: RatingSummary;
+  variants?: ProductVariant[];
+  soldCount?: number;
   isSynthetic?: boolean;
   dataOrigin?: string;
   createdAt?: string;
@@ -95,6 +109,9 @@ export interface ProductFilterParams {
   status?: string;
   inStock?: boolean;
   useCase?: string;
+  ramGb?: number;
+  cpu?: string;
+  gpu?: string;
   page?: number;
   size?: number;
   sortBy?: string;

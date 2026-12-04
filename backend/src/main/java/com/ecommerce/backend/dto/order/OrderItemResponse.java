@@ -6,6 +6,8 @@ public class OrderItemResponse {
 
     private String productId;
     private String sku;
+    private String variantSku;
+    private String variantLabel;
     private String productName;
     private String productSlug;
     private String thumbnailUrl;
@@ -95,5 +97,21 @@ public class OrderItemResponse {
 
     public void setTotalPrice(BigDecimal totalPrice) {
         this.totalPrice = totalPrice;
+    }
+
+    public String getVariantSku() {
+        return variantSku;
+    }
+
+    public void setVariantSku(String variantSku) {
+        this.variantSku = variantSku;
+    }
+
+    public String getVariantLabel() {
+        return variantLabel;
+    }
+
+    public void setVariantLabel(String variantLabel) {
+        this.variantLabel = variantLabel;
     }
 }

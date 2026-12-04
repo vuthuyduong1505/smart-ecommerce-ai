@@ -1,139 +1,187 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
-import { Cpu, HardDrive, Eye, CheckCircle2, XCircle, Star } from 'lucide-react';
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Star, ShoppingCart, Heart, Scale, Check } from 'lucide-react';
 import type { Product } from '../../types/product';
-import { formatCurrency, calculateDiscountPercent } from '../../utils/formatters';
 import { ProductThumbnail } from '../common/ProductThumbnail';
+import { formatCurrency, calculateDiscountPercent } from '../../utils/formatters';
+import { useAuth } from '../../contexts/AuthContext';
+import { useCart } from '../../contexts/CartContext';
+import { useWishlist } from '../../contexts/WishlistContext';
+import { useCompare } from '../../contexts/CompareContext';
 
 interface ProductCardProps {
   product: Product;
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
-  const discountPercent = calculateDiscountPercent(product.listPrice, product.salePrice);
-  const cpu = product.attributes?.cpu?.model;
-  const ram = product.attributes?.ram?.capacityGb;
-  const storage = product.attributes?.storage?.capacityGb;
-  const display = product.attributes?.display?.sizeInches;
-  const gpu = product.attributes?.gpu?.model;
+  const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
+  const { addToCart } = useCart();
+  const { isInWishlist, toggleWishlist } = useWishlist();
+  const { isInCompare, addToCompare, removeFromCompare } = useCompare();
+
+  const [adding, setAdding] = useState(false);
+  const [addedSuccess, setAddedSuccess] = useState(false);
+
+  const discount = calculateDiscountPercent(product.listPrice, product.salePrice);
+  const liked = isInWishlist(product.id);
+  const compared = isInCompare(product.id);
+
+  const handleQuickAdd = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!isAuthenticated) {
+      navigate('/login');
+      return;
+    }
+    if (!product.inStock) return;
+    try {
+      setAdding(true);
+      const firstVariant = product.variants && product.variants.length > 0 ? product.variants[0] : undefined;
+      await addToCart(product.id, 1, firstVariant?.sku, firstVariant?.label);
+      setAddedSuccess(true);
+      setTimeout(() => setAddedSuccess(false), 1500);
+    } catch (err: any) {
+      alert(err.message || 'Không thể thêm vào giỏ hàng');
+    } finally {
+      setAdding(false);
+    }
+  };
+
+  const handleWishlist = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!isAuthenticated) {
+      navigate('/login');
+      return;
+    }
+    await toggleWishlist(product.id);
+  };
+
+  const handleCompare = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (compared) {
+      removeFromCompare(product.id);
+    } else {
+      const res = addToCompare(product);
+      if (!res.added && res.message) {
+        alert(res.message);
+      }
+    }
+  };
 
   return (
-    <div className="group bg-white rounded-2xl border border-slate-200/80 hover:border-rose-300 hover:shadow-xl hover:shadow-slate-200/60 transition-all duration-300 flex flex-col h-full overflow-hidden relative">
-      {/* Discount badge */}
-      {discountPercent && (
-        <div className="absolute top-3 left-3 z-10 bg-rose-600 text-white text-xs font-bold px-2 py-0.5 rounded-lg shadow-sm">
-          -{discountPercent}%
-        </div>
-      )}
-
-      {/* Stock badge */}
-      <div className="absolute top-3 right-3 z-10">
-        {product.inStock ? (
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50/90 backdrop-blur-xs px-2 py-0.5 rounded-md border border-emerald-200">
-            <CheckCircle2 className="w-3 h-3" />
-            Còn hàng
-          </span>
-        ) : (
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 bg-slate-100/90 backdrop-blur-xs px-2 py-0.5 rounded-md border border-slate-200">
-            <XCircle className="w-3 h-3" />
-            Hết hàng
-          </span>
-        )}
-      </div>
-
-      {/* Product Image */}
-      <Link to={`/products/${product.slug}`} className="block relative overflow-hidden bg-slate-50 group">
+    <div className="group bg-white rounded-2xl border border-slate-200/80 hover:border-slate-300 hover:shadow-lg hover:shadow-slate-200/60 transition-all duration-300 flex flex-col overflow-hidden relative">
+      {/* Image Section */}
+      <Link to={`/products/${product.slug}`} className="relative bg-slate-50 overflow-hidden block">
         <ProductThumbnail
-          src={product.thumbnailUrl || (product.images && product.images.length > 0 ? product.images[0] : undefined)}
+          src={product.thumbnailUrl}
           alt={product.name}
           brandName={product.brandName}
-          aspectRatio="aspect-16/10"
+          aspectRatio="aspect-4/3"
         />
+
+        {/* Discount Badge */}
+        {discount != null && discount > 0 && (
+          <span className="absolute top-3 left-3 px-2 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-bold shadow-xs">
+            -{discount}%
+          </span>
+        )}
+
+        {/* Top-Right Quick Actions (Wishlist & Compare) */}
+        <div className="absolute top-3 right-3 flex flex-col gap-1.5 z-10">
+          <button
+            onClick={handleWishlist}
+            title={liked ? 'Bỏ yêu thích' : 'Thêm vào yêu thích'}
+            className={`w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-sm border transition-all ${liked
+                ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
+                : 'bg-white/90 text-slate-600 border-slate-200 hover:text-rose-600 hover:border-rose-300'
+              }`}
+          >
+            <Heart className={`w-4 h-4 ${liked ? 'fill-white' : ''}`} />
+          </button>
+          <button
+            onClick={handleCompare}
+            title={compared ? 'Bỏ so sánh' : 'So sánh sản phẩm'}
+            className={`w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-sm border transition-all ${compared
+                ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+                : 'bg-white/90 text-slate-600 border-slate-200 hover:text-slate-900'
+              }`}
+          >
+            <Scale className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        {/* Out of stock overlay */}
+        {!product.inStock && (
+          <div className="absolute inset-0 bg-white/60 backdrop-blur-[1px] flex items-center justify-center">
+            <span className="px-3 py-1 rounded-full bg-slate-900 text-white text-xs font-bold">
+              Tạm hết hàng
+            </span>
+          </div>
+        )}
       </Link>
 
-      {/* Card Content */}
-      <div className="p-4 flex-1 flex flex-col justify-between">
+      {/* Content */}
+      <div className="p-4 flex flex-col flex-1 justify-between gap-3">
         <div>
-          {/* Brand & Category */}
-          <div className="flex items-center gap-2 mb-1.5">
-            <span className="text-[11px] font-bold text-rose-600 uppercase tracking-wider">
-              {product.brandName}
-            </span>
-            <span className="text-slate-300">•</span>
-            <span className="text-[11px] text-slate-400 capitalize">
-              {product.categorySlug.replace('-', ' ')}
-            </span>
-            {product.ratingSummary && product.ratingSummary.totalReviews > 0 && (
-              <>
-                <span className="text-slate-300">•</span>
-                <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-amber-600">
-                  <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-                  {product.ratingSummary.averageRating.toFixed(1)}
-                  <span className="text-slate-400 font-normal">({product.ratingSummary.totalReviews})</span>
-                </span>
-              </>
-            )}
+          <div className="flex items-center justify-between text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">
+            <span>{product.brandName}</span>
+            {product.soldCount ? (
+              <span className="text-[10px] font-medium normal-case text-slate-400">
+                Đã bán {product.soldCount}
+              </span>
+            ) : null}
           </div>
 
-          {/* Product Name */}
-          <Link to={`/products/${product.slug}`} className="block group-hover:text-rose-600 transition-colors">
-            <h3 className="text-sm font-semibold text-slate-900 line-clamp-2 leading-snug min-h-[2.5rem]">
-              {product.name}
-            </h3>
+          <Link
+            to={`/products/${product.slug}`}
+            className="font-bold text-sm text-slate-900 hover:text-rose-600 transition-colors line-clamp-2 leading-snug min-h-[40px]"
+          >
+            {product.name}
           </Link>
 
-          {/* Compact Specs Tags */}
-          <div className="mt-3 flex flex-wrap gap-1.5 text-[11px] text-slate-600">
-            {cpu && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 font-medium">
-                <Cpu className="w-3 h-3 text-slate-400" />
-                <span className="truncate max-w-[140px]">{cpu}</span>
-              </span>
-            )}
-            {ram && (
-              <span className="px-2 py-0.5 rounded-md bg-slate-100 font-medium">
-                {ram}GB RAM
-              </span>
-            )}
-            {storage && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 font-medium">
-                <HardDrive className="w-3 h-3 text-slate-400" />
-                {storage >= 1000 ? `${storage / 1000}TB` : `${storage}GB`}
-              </span>
-            )}
-            {gpu && (
-              <span className="px-2 py-0.5 rounded-md bg-slate-100 font-medium truncate max-w-[140px]">
-                {gpu}
-              </span>
-            )}
-            {display && (
-              <span className="px-2 py-0.5 rounded-md bg-slate-100 font-medium">
-                {display}"
-              </span>
-            )}
+          {/* Rating */}
+          <div className="flex items-center gap-1.5 mt-2">
+            <div className="flex items-center text-amber-400">
+              <Star className="w-3.5 h-3.5 fill-amber-400" />
+            </div>
+            <span className="text-xs font-bold text-slate-700">
+              {product.ratingSummary?.averageRating ? product.ratingSummary.averageRating.toFixed(1) : '5.0'}
+            </span>
+            <span className="text-[11px] text-slate-400">
+              ({product.ratingSummary?.totalReviews || 0})
+            </span>
           </div>
         </div>
 
-        {/* Price & Action */}
-        <div className="mt-4 pt-3 border-t border-slate-100 flex items-end justify-between">
+        {/* Price + Quick Add to Cart (VIVA style) */}
+        <div className="pt-2 border-t border-slate-100 flex items-end justify-between gap-2">
           <div>
-            <div className="text-base sm:text-lg font-bold text-rose-600 leading-tight">
+            <div className="text-base font-black text-rose-600 tabular-nums leading-tight">
               {formatCurrency(product.salePrice)}
             </div>
             {product.listPrice > product.salePrice && (
-              <div className="text-xs text-slate-400 line-through mt-0.5">
+              <div className="text-[11px] text-slate-400 line-through tabular-nums mt-0.5">
                 {formatCurrency(product.listPrice)}
               </div>
             )}
           </div>
 
-          <Link
-            to={`/products/${product.slug}`}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-600 hover:text-white text-slate-700 text-xs font-semibold transition-all duration-200"
+          <button
+            onClick={handleQuickAdd}
+            disabled={!product.inStock || adding}
+            title="Thêm nhanh vào giỏ hàng"
+            className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all shrink-0 shadow-xs ${addedSuccess
+                ? 'bg-emerald-600 text-white'
+                : product.inStock
+                  ? 'bg-slate-900 hover:bg-rose-600 text-white cursor-pointer'
+                  : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+              }`}
           >
-            <Eye className="w-3.5 h-3.5" />
-            <span>Chi tiết</span>
-          </Link>
+            {addedSuccess ? <Check className="w-4 h-4" /> : <ShoppingCart className="w-4 h-4" />}
+          </button>
         </div>
       </div>
     </div>

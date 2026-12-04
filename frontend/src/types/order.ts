@@ -14,6 +14,8 @@ export interface PaymentDetails {
 export interface OrderItemResponse {
   productId: string;
   sku: string;
+  variantSku?: string;
+  variantLabel?: string;
   productName: string;
   productSlug?: string;
   thumbnailUrl?: string;
@@ -73,6 +75,7 @@ export interface CheckoutRequest {
   notes?: string;
   paymentMethod?: string;
   idempotencyKey?: string;
+  selectedProductIds?: string[];
 }
 
 export interface UpdateOrderStatusRequest {

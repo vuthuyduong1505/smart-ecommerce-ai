@@ -2,6 +2,7 @@ package com.ecommerce.backend.dto.product;
 
 import com.ecommerce.backend.model.Inventory;
 import com.ecommerce.backend.model.Product;
+import com.ecommerce.backend.model.ProductVariant;
 import com.ecommerce.backend.model.RatingSummary;
 
 import java.math.BigDecimal;
@@ -31,6 +32,8 @@ public class ProductResponse {
     private List<String> tags;
     private Map<String, Object> attributes;
     private RatingSummary ratingSummary;
+    private List<ProductVariant> variants;
+    private Integer soldCount;
     private Boolean isSynthetic;
     private String dataOrigin;
     private Instant createdAt;
@@ -61,6 +64,8 @@ public class ProductResponse {
         response.setTags(product.getTags());
         response.setAttributes(product.getAttributes());
         response.setRatingSummary(product.getRatingSummary());
+        response.setVariants(product.getVariants());
+        response.setSoldCount(product.getSoldCount());
         response.setIsSynthetic(product.getIsSynthetic());
         response.setDataOrigin(product.getDataOrigin());
         response.setCreatedAt(product.getCreatedAt());
@@ -266,6 +271,22 @@ public class ProductResponse {
 
     public void setUpdatedAt(Instant updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public List<ProductVariant> getVariants() {
+        return variants;
+    }
+
+    public void setVariants(List<ProductVariant> variants) {
+        this.variants = variants;
+    }
+
+    public Integer getSoldCount() {
+        return soldCount;
+    }
+
+    public void setSoldCount(Integer soldCount) {
+        this.soldCount = soldCount;
     }
 }
 

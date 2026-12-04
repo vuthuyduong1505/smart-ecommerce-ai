@@ -7,6 +7,8 @@ public class CartItemResponse {
 
     private String productId;
     private String sku;
+    private String variantSku;
+    private String variantLabel;
     private String productName;
     private String productSlug;
     private String thumbnailUrl;
@@ -114,5 +116,21 @@ public class CartItemResponse {
 
     public void setAddedAt(Instant addedAt) {
         this.addedAt = addedAt;
+    }
+
+    public String getVariantSku() {
+        return variantSku;
+    }
+
+    public void setVariantSku(String variantSku) {
+        this.variantSku = variantSku;
+    }
+
+    public String getVariantLabel() {
+        return variantLabel;
+    }
+
+    public void setVariantLabel(String variantLabel) {
+        this.variantLabel = variantLabel;
     }
 }

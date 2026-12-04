@@ -2,6 +2,7 @@ package com.ecommerce.backend.controller;
 
 import com.ecommerce.backend.dto.ApiResponse;
 import com.ecommerce.backend.dto.PageResponse;
+import com.ecommerce.backend.dto.user.UpdateUserRoleRequest;
 import com.ecommerce.backend.dto.user.UpdateUserStatusRequest;
 import com.ecommerce.backend.dto.user.UserResponse;
 import com.ecommerce.backend.security.CustomUserDetails;
@@ -51,5 +52,15 @@ public class AdminUserController {
     ) {
         UserResponse response = adminUserService.updateUserStatus(id, request.getStatus(), adminUserDetails.getId());
         return ResponseEntity.ok(ApiResponse.success("Cập nhật trạng thái người dùng thành công", response));
+    }
+
+    @PutMapping("/{id}/role")
+    public ResponseEntity<ApiResponse<UserResponse>> updateUserRole(
+            @PathVariable String id,
+            @Valid @RequestBody UpdateUserRoleRequest request,
+            @AuthenticationPrincipal CustomUserDetails adminUserDetails
+    ) {
+        UserResponse response = adminUserService.updateUserRole(id, request.getRole(), adminUserDetails.getId());
+        return ResponseEntity.ok(ApiResponse.success("Cập nhật phân quyền người dùng thành công", response));
     }
 }

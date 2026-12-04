@@ -2,29 +2,66 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
-  Sparkles,
-  Layers,
-  Award,
-  ChevronRight,
+  Laptop,
+  Monitor,
+  Cpu,
+  HardDrive,
+  Keyboard,
+  LayoutGrid,
+  Star,
   CheckCircle2,
+  Mail,
+  Truck,
+  RotateCcw,
+  ShieldCheck,
+  Headphones,
+  Gamepad2,
+  Briefcase,
 } from 'lucide-react';
 import { HeroBanner } from './HeroBanner';
 import { ProductCard } from '../../components/product/ProductCard';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 import { ErrorState } from '../../components/common/ErrorState';
-import { BrandLogo, getBrandTagline, getBrandAccentStyles } from '../../components/common/BrandLogo';
-import { getCategoryVisualConfig } from '../../components/common/CategoryIcon';
 import { productService } from '../../services/productService';
-import { categoryService } from '../../services/categoryService';
 import { brandService } from '../../services/brandService';
 import type { Product } from '../../types/product';
-import type { Category } from '../../types/category';
 import type { Brand } from '../../types/brand';
+
+const TECH_CATEGORY_STRIP = [
+  { label: 'Laptop Gaming', slug: 'laptop-gaming', icon: Gamepad2, bg: 'bg-rose-50 text-rose-600' },
+  { label: 'Văn Phòng', slug: 'laptop-van-phong', icon: Briefcase, bg: 'bg-sky-50 text-sky-600' },
+  { label: 'PC Workstation', slug: 'pc', icon: Cpu, bg: 'bg-indigo-50 text-indigo-600' },
+  { label: 'Màn Hình 4K', slug: 'monitor', icon: Monitor, bg: 'bg-emerald-50 text-emerald-600' },
+  { label: 'Linh Kiện', slug: 'components', icon: HardDrive, bg: 'bg-amber-50 text-amber-600' },
+  { label: 'Phụ Kiện', slug: 'accessories', icon: Keyboard, bg: 'bg-purple-50 text-purple-600' },
+  { label: 'Tất cả Laptop', slug: 'laptop', icon: Laptop, bg: 'bg-slate-100 text-slate-700' },
+  { label: 'Xem tất cả', slug: '', icon: LayoutGrid, bg: 'bg-slate-900 text-white' },
+];
+
+const TESTIMONIALS = [
+  {
+    name: 'Minh Tuấn N.',
+    role: 'Software Engineer',
+    quote: 'Mua ThinkPad X1 Carbon tại SMARTLAP giao hàng cực nhanh, thông số cấu hình rõ ràng đúng thực tế.',
+  },
+  {
+    name: 'Thùy Dương V.',
+    role: 'UI/UX Designer',
+    quote: 'Màn hình Dell UltraSharp 4K và Asus ROG Zephyrus OLED đóng gói cẩn thận, bảo hành chuẩn hãng.',
+  },
+  {
+    name: 'Hoàng Nam P.',
+    role: 'AI Researcher',
+    quote: 'Build PC RTX 4080 Super và nâng cấp SSD NVMe Samsung 990 Pro rất ưng ý, giá tốt hơn thị trường.',
+  },
+];
 
 export const HomePage: React.FC = () => {
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
+  const [newArrivals, setNewArrivals] = useState<Product[]>([]);
   const [brands, setBrands] = useState<Brand[]>([]);
+  const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [subscribed, setSubscribed] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -33,14 +70,14 @@ export const HomePage: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
-      const [productsRes, categoriesRes, brandsRes] = await Promise.all([
-        productService.getProducts({ size: 8, sortBy: 'createdAt', sortDirection: 'DESC' }),
-        categoryService.getCategories(true),
+      const [featuredRes, newestRes, brandsRes] = await Promise.all([
+        productService.getProducts({ size: 8, sortBy: 'soldCount', sortDirection: 'DESC' }),
+        productService.getProducts({ size: 4, sortBy: 'createdAt', sortDirection: 'DESC' }),
         brandService.getActiveBrands(),
       ]);
 
-      setFeaturedProducts(productsRes.content);
-      setCategories(categoriesRes);
+      setFeaturedProducts(featuredRes.content);
+      setNewArrivals(newestRes.content);
       setBrands(brandsRes);
     } catch (err: any) {
       setError(err.message || 'Không thể tải dữ liệu trang chủ');
@@ -53,171 +90,278 @@ export const HomePage: React.FC = () => {
     loadData();
   }, []);
 
+  const handleSubscribe = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newsletterEmail.trim()) return;
+    setSubscribed(true);
+    setNewsletterEmail('');
+    setTimeout(() => setSubscribed(false), 4000);
+  };
+
   return (
-    <div className="space-y-16">
+    <div className="space-y-14 pb-6">
       {/* 1. Hero Banner */}
       <HeroBanner />
 
-      {/* Loading & Error States */}
-      {loading && <LoadingSpinner text="Đang đồng bộ dữ liệu từ máy chủ Catalog..." />}
+      {/* 2. Category Circular Icon Strip (VIVA style) */}
+      <section>
+        <div className="grid grid-cols-4 sm:grid-cols-8 gap-3 sm:gap-4">
+          {TECH_CATEGORY_STRIP.map((item) => {
+            const Icon = item.icon;
+            const target = item.slug ? `/products?categorySlug=${item.slug}` : '/products';
+            return (
+              <Link
+                key={item.label}
+                to={target}
+                className="group flex flex-col items-center text-center p-2 rounded-2xl hover:bg-white hover:shadow-sm transition-all"
+              >
+                <div className={`w-14 h-14 rounded-full ${item.bg} flex items-center justify-center group-hover:scale-110 transition-transform shadow-2xs`}>
+                  <Icon className="w-6 h-6" />
+                </div>
+                <span className="mt-2.5 text-xs font-bold text-slate-700 group-hover:text-rose-600 transition-colors line-clamp-1">
+                  {item.label}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
+      {loading && <LoadingSpinner text="Đang tải danh mục sản phẩm công nghệ..." />}
       {error && <ErrorState message={error} onRetry={loadData} />}
 
       {!loading && !error && (
         <>
-          {/* 2. Danh mục nổi bật */}
-          <section>
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-rose-50 flex items-center justify-center text-rose-600">
-                  <Layers className="w-5 h-5" />
-                </div>
-                <div>
-                  <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-                    Danh Mục Nổi Bật
-                    <span className="text-xs font-semibold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-100 hidden sm:inline-block">
-                      {categories.length} danh mục
-                    </span>
-                  </h2>
-                </div>
-              </div>
-              <Link
-                to="/products"
-                className="group inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-rose-600 hover:text-rose-700 transition-colors"
-              >
-                <span>Xem tất cả</span>
-                <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 sm:gap-4">
-              {categories.map((cat) => {
-                const visual = getCategoryVisualConfig(cat.slug);
-                return (
-                  <Link
-                    key={cat.id}
-                    to={`/products?categorySlug=${cat.slug}`}
-                    className={`group relative bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs hover:shadow-xl ${visual.hoverBorder} hover:-translate-y-1.5 transition-all duration-300 text-center flex flex-col items-center justify-between overflow-hidden min-h-[145px] sm:min-h-[160px]`}
-                  >
-                    {/* Background glow on hover */}
-                    <div
-                      className={`absolute inset-0 bg-gradient-to-b ${visual.gradientBg} opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none`}
-                    />
-
-                    <div className="relative z-10 w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-b from-slate-50 to-slate-100/90 group-hover:scale-110 flex items-center justify-center transition-all duration-300 shadow-2xs border border-slate-100 mb-2">
-                      <span className={`${visual.iconColor} transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3`}>
-                        {visual.icon}
-                      </span>
-                    </div>
-
-                    <div className="relative z-10 w-full">
-                      <h3 className="text-xs sm:text-sm font-extrabold text-slate-800 group-hover:text-rose-600 transition-colors line-clamp-1">
-                        {cat.name}
-                      </h3>
-                      <p className="text-[10px] text-slate-400 font-medium mt-0.5 line-clamp-1">
-                        {visual.tagline}
-                      </p>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* 3. Thương hiệu uy tín */}
-          <section>
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-rose-50 flex items-center justify-center text-rose-600">
-                  <Award className="w-5 h-5" />
-                </div>
-                <div>
-                  <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-                    Thương Hiệu Laptop Hàng Đầu
-                  </h2>
-                </div>
-              </div>
-              <div className="hidden sm:flex items-center gap-2 text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-100">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                <span>100% Phân phối chính hãng</span>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 sm:gap-3.5">
-              {brands.map((brand) => {
-                const accent = getBrandAccentStyles(brand.name);
-                const tagline = getBrandTagline(brand.name);
-
-                return (
-                  <Link
-                    key={brand.id}
-                    to={`/products?brandName=${encodeURIComponent(brand.name)}`}
-                    className={`group relative bg-white rounded-2xl p-4 sm:p-4.5 border border-slate-200/90 shadow-2xs ${accent.cardBorder} hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col items-center justify-between text-center overflow-hidden min-h-[140px] sm:min-h-[155px]`}
-                  >
-                    {/* Top indicator bar */}
-                    <div className="w-full h-1 bg-slate-100 rounded-full mb-2 overflow-hidden">
-                      <div className="w-0 group-hover:w-full h-full bg-gradient-to-r from-rose-500 to-rose-600 transition-all duration-300" />
-                    </div>
-
-                    {/* Authentic Vector Logo */}
-                    <div className="my-auto py-2 transition-transform duration-300 group-hover:scale-110">
-                      <BrandLogo name={brand.name} size="md" />
-                    </div>
-
-                    {/* Brand Name & Series Tagline */}
-                    <div className="w-full pt-2 border-t border-slate-100/90">
-                      <span className="block text-xs sm:text-sm font-extrabold text-slate-900 group-hover:text-rose-600 transition-colors">
-                        {brand.name}
-                      </span>
-                      <span className="block text-[10px] text-slate-400 font-medium truncate mt-0.5">
-                        {tagline}
-                      </span>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* 4. Sản phẩm nổi bật */}
+          {/* 3. Top Picks For You */}
           <section>
             <div className="flex items-center justify-between mb-6">
               <div>
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-rose-50 flex items-center justify-center text-rose-600">
-                    <Sparkles className="w-5 h-5" />
-                  </div>
-                  <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                    Laptop Nổi Bật Mới Nhất
-                  </h2>
-                </div>
-                <p className="text-xs sm:text-sm text-slate-500 mt-1">
-                  Dữ liệu trực tiếp từ MongoDB Catalog – Đầy đủ cấu hình & tồn kho
+                <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                  Sản Phẩm Nổi Bật
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                  Được khách hàng lựa chọn nhiều nhất tại SMARTLAP
                 </p>
               </div>
-
               <Link
                 to="/products"
-                className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-800 text-xs font-bold transition-all border border-slate-200/80 hover:border-rose-200"
+                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-rose-600 hover:text-rose-700"
               >
-                <span>Xem tất cả {featuredProducts.length}+ mẫu</span>
+                <span>Xem tất cả</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
               {featuredProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
             </div>
+          </section>
 
-            <div className="mt-8 text-center sm:hidden">
-              <Link
-                to="/products"
-                className="inline-flex items-center gap-1.5 px-6 py-3 rounded-xl bg-rose-600 text-white text-sm font-bold shadow-md shadow-rose-200"
+          {/* 4. 3 Promotional Banners (VIVA style adapted for Tech) */}
+          <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <Link
+              to="/products?useCase=GAMING"
+              className="group rounded-2xl bg-gradient-to-br from-rose-50 to-orange-50 border border-rose-100 p-6 flex items-center justify-between hover:shadow-md transition-all"
+            >
+              <div className="space-y-2">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-rose-600">
+                  Hiệu năng tối đa
+                </span>
+                <h3 className="text-lg font-black text-slate-900">Gaming & RTX Series</h3>
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-800 group-hover:text-rose-600">
+                  Khám phá ngay <ArrowRight className="w-3.5 h-3.5" />
+                </span>
+              </div>
+              <img src="/images/products/laptop-gaming.jpg" alt="Gaming" className="w-24 h-20 object-contain rounded-xl" />
+            </Link>
+
+            <Link
+              to="/products?useCase=DATA_AI"
+              className="group rounded-2xl bg-gradient-to-br from-slate-100 to-indigo-50 border border-slate-200 p-6 flex items-center justify-between hover:shadow-md transition-all"
+            >
+              <div className="space-y-2">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-600">
+                  Lập trình & AI
+                </span>
+                <h3 className="text-lg font-black text-slate-900">Workstation & PC</h3>
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-800 group-hover:text-rose-600">
+                  Khám phá ngay <ArrowRight className="w-3.5 h-3.5" />
+                </span>
+              </div>
+              <img src="/images/products/pc-gaming.jpg" alt="Workstation" className="w-24 h-20 object-contain rounded-xl" />
+            </Link>
+
+            <Link
+              to="/products?categorySlug=monitor"
+              className="group rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-100 p-6 flex items-center justify-between hover:shadow-md transition-all"
+            >
+              <div className="space-y-2">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+                  Góc làm việc chuẩn
+                </span>
+                <h3 className="text-lg font-black text-slate-900">Màn Hình 4K & Gear</h3>
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-800 group-hover:text-rose-600">
+                  Khám phá ngay <ArrowRight className="w-3.5 h-3.5" />
+                </span>
+              </div>
+              <img src="/images/products/monitor-4k.jpg" alt="Monitor" className="w-24 h-20 object-contain rounded-xl" />
+            </Link>
+          </section>
+
+          {/* 5. New Arrivals */}
+          {newArrivals.length > 0 && (
+            <section>
+              <div className="flex items-center justify-between mb-6">
+                <div>
+                  <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                    Sản Phẩm Mới Về
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                    Cập nhật liên tục các mẫu thiết bị công nghệ mới nhất
+                  </p>
+                </div>
+                <Link
+                  to="/products?sortBy=createdAt&sortDirection=DESC"
+                  className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-rose-600 hover:text-rose-700"
+                >
+                  <span>Xem thêm</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                {newArrivals.map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* 6. Brands Strip */}
+          {brands.length > 0 && (
+            <section className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-2xs">
+              <div className="flex items-center justify-between mb-5">
+                <h2 className="text-lg sm:text-xl font-black text-slate-900">Thương Hiệu Chính Hãng</h2>
+                <Link to="/products" className="text-xs font-bold text-rose-600 hover:underline">
+                  Tất cả hãng →
+                </Link>
+              </div>
+              <div className="flex flex-wrap gap-2.5">
+                {brands.map((b) => (
+                  <Link
+                    key={b.id}
+                    to={`/products?brandName=${encodeURIComponent(b.name)}`}
+                    className="px-4 py-2 rounded-xl bg-slate-50 hover:bg-slate-900 hover:text-white border border-slate-200 text-xs font-bold text-slate-700 transition-colors"
+                  >
+                    {b.name}
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* 7. Customer Testimonials (VIVA style) */}
+          <section>
+            <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
+              <h2 className="text-xl sm:text-2xl font-black text-slate-900">
+                Khách Hàng Tin Tưởng SMARTLAP
+              </h2>
+              <div className="flex items-center gap-2 text-xs font-bold text-slate-700 bg-white px-3.5 py-2 rounded-xl border border-slate-200">
+                <span className="text-rose-600">4.9/5</span>
+                <div className="flex text-amber-400">
+                  {[...Array(5)].map((_, i) => (
+                    <Star key={i} className="w-3.5 h-3.5 fill-amber-400" />
+                  ))}
+                </div>
+                <span className="text-slate-400 font-normal">Đánh giá trung bình</span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {TESTIMONIALS.map((t) => (
+                <div key={t.name} className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                        {t.name}
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                      </p>
+                      <p className="text-[11px] text-slate-400">{t.role}</p>
+                    </div>
+                    <div className="flex text-amber-400">
+                      {[...Array(5)].map((_, i) => (
+                        <Star key={i} className="w-3.5 h-3.5 fill-amber-400" />
+                      ))}
+                    </div>
+                  </div>
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">"{t.quote}"</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* 8. Newsletter Banner (VIVA style) */}
+          <section className="rounded-3xl bg-slate-900 text-white p-8 sm:p-10 flex flex-col lg:flex-row items-center justify-between gap-6 shadow-lg">
+            <div className="flex items-center gap-4">
+              <div className="w-14 h-14 rounded-2xl bg-white/10 flex items-center justify-center text-rose-400 shrink-0">
+                <Mail className="w-7 h-7" />
+              </div>
+              <div>
+                <h3 className="text-lg sm:text-xl font-black">Nhận Tin Khuyến Mãi Công Nghệ</h3>
+                <p className="text-xs sm:text-sm text-slate-300 mt-1">
+                  Cập nhật nhanh ưu đãi giảm giá laptop, PC & linh kiện mới nhất hàng tuần.
+                </p>
+              </div>
+            </div>
+
+            <form onSubmit={handleSubscribe} className="w-full lg:w-auto flex flex-col sm:flex-row gap-2.5 min-w-[300px] sm:min-w-[400px]">
+              <input
+                type="email"
+                required
+                value={newsletterEmail}
+                onChange={(e) => setNewsletterEmail(e.target.value)}
+                placeholder="Nhập địa chỉ email của bạn..."
+                className="flex-1 px-4 py-3 rounded-xl bg-white text-slate-900 text-sm outline-hidden"
+              />
+              <button
+                type="submit"
+                className="px-6 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold transition-colors shrink-0"
               >
-                <span>Xem toàn bộ danh mục Laptop</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
+                {subscribed ? 'Đã đăng ký!' : 'Đăng ký'}
+              </button>
+            </form>
+          </section>
+
+          {/* 9. 4 Service Guarantees Strip */}
+          <section className="grid grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
+            <div className="bg-white rounded-2xl border border-slate-200/80 p-4 flex items-center gap-3">
+              <Truck className="w-6 h-6 text-rose-600 shrink-0" />
+              <div>
+                <p className="text-xs font-bold text-slate-900">Miễn phí giao hàng</p>
+                <p className="text-[11px] text-slate-500">Áp dụng toàn quốc</p>
+              </div>
+            </div>
+            <div className="bg-white rounded-2xl border border-slate-200/80 p-4 flex items-center gap-3">
+              <RotateCcw className="w-6 h-6 text-rose-600 shrink-0" />
+              <div>
+                <p className="text-xs font-bold text-slate-900">Đổi trả 30 ngày</p>
+                <p className="text-[11px] text-slate-500">Lỗi 1 đổi 1 phần cứng</p>
+              </div>
+            </div>
+            <div className="bg-white rounded-2xl border border-slate-200/80 p-4 flex items-center gap-3">
+              <ShieldCheck className="w-6 h-6 text-rose-600 shrink-0" />
+              <div>
+                <p className="text-xs font-bold text-slate-900">Thanh toán an toàn</p>
+                <p className="text-[11px] text-slate-500">COD kiểm hàng khi nhận</p>
+              </div>
+            </div>
+            <div className="bg-white rounded-2xl border border-slate-200/80 p-4 flex items-center gap-3">
+              <Headphones className="w-6 h-6 text-rose-600 shrink-0" />
+              <div>
+                <p className="text-xs font-bold text-slate-900">Hỗ trợ kỹ thuật 24/7</p>
+                <p className="text-[11px] text-slate-500">Tư vấn cấu hình tận tâm</p>
+              </div>
             </div>
           </section>
         </>

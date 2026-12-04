@@ -73,6 +73,10 @@ public class Product {
 
     private RatingSummary ratingSummary = new RatingSummary(0.0, 0);
 
+    private List<ProductVariant> variants = new ArrayList<>();
+
+    private Integer soldCount = 0;
+
     private Boolean isSynthetic = false;
     private String dataOrigin = "MANUAL"; // "SYNTHETIC", "MANUAL", "SEED"
 
@@ -291,6 +295,22 @@ public class Product {
 
     public void setUpdatedAt(Instant updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public List<ProductVariant> getVariants() {
+        return variants;
+    }
+
+    public void setVariants(List<ProductVariant> variants) {
+        this.variants = variants != null ? variants : new ArrayList<>();
+    }
+
+    public Integer getSoldCount() {
+        return soldCount;
+    }
+
+    public void setSoldCount(Integer soldCount) {
+        this.soldCount = soldCount != null ? soldCount : 0;
     }
 }
 

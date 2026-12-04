@@ -1,6 +1,7 @@
 package com.ecommerce.backend.dto.product;
 
 import com.ecommerce.backend.model.Inventory;
+import com.ecommerce.backend.model.ProductVariant;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 
@@ -52,6 +53,7 @@ public class ProductCreateRequest {
     private String description;
     private List<String> tags = new ArrayList<>();
     private Map<String, Object> attributes = new HashMap<>();
+    private List<ProductVariant> variants = new ArrayList<>();
 
     public ProductCreateRequest() {}
 
@@ -181,6 +183,14 @@ public class ProductCreateRequest {
 
     public void setAttributes(Map<String, Object> attributes) {
         this.attributes = attributes != null ? attributes : new HashMap<>();
+    }
+
+    public List<ProductVariant> getVariants() {
+        return variants;
+    }
+
+    public void setVariants(List<ProductVariant> variants) {
+        this.variants = variants != null ? variants : new ArrayList<>();
     }
 }
 

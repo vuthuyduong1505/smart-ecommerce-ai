@@ -1,6 +1,8 @@
 export interface CartItemResponse {
   productId: string;
   sku: string;
+  variantSku?: string;
+  variantLabel?: string;
   productName: string;
   productSlug: string;
   thumbnailUrl?: string;
@@ -23,6 +25,8 @@ export interface CartResponse {
 export interface AddToCartRequest {
   productId: string;
   quantity: number;
+  variantSku?: string;
+  variantLabel?: string;
 }
 
 export interface UpdateCartItemRequest {

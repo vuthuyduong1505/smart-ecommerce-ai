@@ -60,4 +60,12 @@ public class OrderController {
         OrderResponse order = orderService.cancelMyOrder(userDetails.getId(), id);
         return ResponseEntity.ok(ApiResponse.success("Đã hủy đơn hàng thành công.", order));
     }
+
+    @GetMapping("/track")
+    public ResponseEntity<ApiResponse<OrderResponse>> trackOrder(
+            @RequestParam String orderCode
+    ) {
+        OrderResponse order = orderService.trackOrderByCode(orderCode);
+        return ResponseEntity.ok(ApiResponse.success(order));
+    }
 }

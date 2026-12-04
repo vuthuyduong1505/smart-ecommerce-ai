@@ -14,10 +14,12 @@ import {
   Mail,
 } from 'lucide-react';
 import { authService } from '../../services/authService';
+import { useAuth } from '../../contexts/AuthContext';
 import type { User } from '../../types/auth';
 import type { PageResponse } from '../../types/api';
 
 export const AdminUsersPage: React.FC = () => {
+  const { currentUser } = useAuth();
   const [data, setData] = useState<PageResponse<User> | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -99,6 +101,34 @@ export const AdminUsersPage: React.FC = () => {
           ? err.message
           : 'Không thể cập nhật trạng thái người dùng.';
       setActionError(msg);
+    } finally {
+      setStatusUpdatingId(null);
+    }
+  };
+
+  const handleToggleRole = async (user: User) => {
+    if (currentUser?.id === user.id) {
+      alert('Không thể tự thay đổi quyền của chính tài khoản đang đăng nhập.');
+      return;
+    }
+    const nextRole = user.role === 'ROLE_ADMIN' ? 'ROLE_CUSTOMER' : 'ROLE_ADMIN';
+    const confirmMsg =
+      nextRole === 'ROLE_ADMIN'
+        ? `Bạn có chắc chắn muốn CẤP QUYỀN Quản trị viên (Admin) cho tài khoản ${user.email}?`
+        : `Bạn có chắc chắn muốn THU HỒI quyền Quản trị viên của tài khoản ${user.email}?`;
+    if (!window.confirm(confirmMsg)) return;
+
+    setStatusUpdatingId(user.id);
+    setActionError(null);
+    setActionSuccess(null);
+    try {
+      const updatedUser = await authService.updateAdminUserRole(user.id, nextRole);
+      setActionSuccess(`Đã cập nhật quyền ${updatedUser.role} cho ${updatedUser.email} thành công!`);
+      setData((prev) =>
+        prev ? { ...prev, content: prev.content.map((u) => (u.id === user.id ? updatedUser : u)) } : null
+      );
+    } catch (err: any) {
+      setActionError(err.message || 'Không thể cập nhật phân quyền.');
     } finally {
       setStatusUpdatingId(null);
     }
@@ -334,28 +364,45 @@ export const AdminUsersPage: React.FC = () => {
 
                         {/* Actions */}
                         <td className="py-4 px-4 sm:px-6 text-right">
-                          <button
-                            onClick={() => handleToggleStatus(u)}
-                            disabled={isUpdating}
-                            title={isActive ? 'Khóa tài khoản này' : 'Mở khóa tài khoản này'}
-                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border shadow-2xs ${
-                              isActive
-                                ? 'bg-white hover:bg-rose-50 text-rose-600 hover:text-rose-700 border-rose-200 hover:border-rose-300'
-                                : 'bg-emerald-600 hover:bg-emerald-700 text-white border-transparent'
-                            } disabled:opacity-50`}
-                          >
-                            {isUpdating ? (
-                              <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                            ) : isActive ? (
-                              <>
-                                <Lock className="w-3.5 h-3.5" /> Khóa
-                              </>
-                            ) : (
-                              <>
-                                <Unlock className="w-3.5 h-3.5" /> Mở khóa
-                              </>
-                            )}
-                          </button>
+                          <div className="inline-flex items-center gap-2 justify-end">
+                            <button
+                              onClick={() => handleToggleRole(u)}
+                              disabled={isUpdating || currentUser?.id === u.id}
+                              title={
+                                currentUser?.id === u.id
+                                  ? 'Không thể tự đổi quyền chính mình'
+                                  : isAdmin
+                                  ? 'Hạ xuống Khách hàng'
+                                  : 'Cấp quyền Admin'
+                              }
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 disabled:opacity-40 transition-colors"
+                            >
+                              <Shield className="w-3.5 h-3.5 text-slate-500" />
+                              <span>{isAdmin ? 'Hạ quyền' : 'Cấp Admin'}</span>
+                            </button>
+                            <button
+                              onClick={() => handleToggleStatus(u)}
+                              disabled={isUpdating}
+                              title={isActive ? 'Khóa tài khoản này' : 'Mở khóa tài khoản này'}
+                              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border shadow-2xs ${
+                                isActive
+                                  ? 'bg-white hover:bg-rose-50 text-rose-600 hover:text-rose-700 border-rose-200 hover:border-rose-300'
+                                  : 'bg-emerald-600 hover:bg-emerald-700 text-white border-transparent'
+                              } disabled:opacity-50`}
+                            >
+                              {isUpdating ? (
+                                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                              ) : isActive ? (
+                                <>
+                                  <Lock className="w-3.5 h-3.5" /> Khóa
+                                </>
+                              ) : (
+                                <>
+                                  <Unlock className="w-3.5 h-3.5" /> Mở khóa
+                                </>
+                              )}
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     );

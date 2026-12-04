@@ -20,6 +20,9 @@ public class CartItem {
     @Max(value = 10, message = "Số lượng mua tối đa cho mỗi sản phẩm là 10")
     private Integer quantity;
 
+    private String variantSku;
+    private String variantLabel;
+
     private Instant addedAt;
     private Instant updatedAt;
 
@@ -66,5 +69,21 @@ public class CartItem {
 
     public void setUpdatedAt(Instant updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public String getVariantSku() {
+        return variantSku;
+    }
+
+    public void setVariantSku(String variantSku) {
+        this.variantSku = variantSku;
+    }
+
+    public String getVariantLabel() {
+        return variantLabel;
+    }
+
+    public void setVariantLabel(String variantLabel) {
+        this.variantLabel = variantLabel;
     }
 }

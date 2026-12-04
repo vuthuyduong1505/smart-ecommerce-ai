@@ -81,4 +81,27 @@ class AdminUserServiceTest {
         assertTrue(ex.getMessage().contains("Quản trị viên (Admin) duy nhất"));
         verify(userRepository, never()).save(any());
     }
+
+    @Test
+    @DisplayName("Phân quyền: Chặn tự đổi quyền chính mình và chặn hạ quyền Admin cuối cùng")
+    void testUpdateUserRole_guardsAndPromote() {
+        assertThrows(BadRequestException.class,
+                () -> adminUserService.updateUserRole("admin-id", "ROLE_CUSTOMER", "admin-id"));
+
+        User targetAdmin = new User("other@gmail.com", "hash", "Other Admin", "ROLE_ADMIN", "ACTIVE");
+        targetAdmin.setId("other-admin");
+        when(userRepository.findById("other-admin")).thenReturn(Optional.of(targetAdmin));
+        when(userRepository.countByRole("ROLE_ADMIN")).thenReturn(1L);
+
+        assertThrows(BadRequestException.class,
+                () -> adminUserService.updateUserRole("other-admin", "ROLE_CUSTOMER", "admin-id"));
+
+        User customer = new User("cust@gmail.com", "hash", "Cust", "ROLE_CUSTOMER", "ACTIVE");
+        customer.setId("cust-id");
+        when(userRepository.findById("cust-id")).thenReturn(Optional.of(customer));
+        when(userRepository.save(any(User.class))).thenAnswer(i -> i.getArgument(0));
+
+        UserResponse promoted = adminUserService.updateUserRole("cust-id", "ROLE_ADMIN", "admin-id");
+        assertEquals("ROLE_ADMIN", promoted.getRole());
+    }
 }

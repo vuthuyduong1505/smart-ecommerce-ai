@@ -1,6 +1,7 @@
 package com.ecommerce.backend.dto.product;
 
 import com.ecommerce.backend.model.Inventory;
+import com.ecommerce.backend.model.ProductVariant;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Pattern;
@@ -42,6 +43,7 @@ public class ProductUpdateRequest {
     private String description;
     private List<String> tags;
     private Map<String, Object> attributes;
+    private List<ProductVariant> variants;
 
     public ProductUpdateRequest() {}
 
@@ -163,6 +165,14 @@ public class ProductUpdateRequest {
 
     public void setAttributes(Map<String, Object> attributes) {
         this.attributes = attributes;
+    }
+
+    public List<ProductVariant> getVariants() {
+        return variants;
+    }
+
+    public void setVariants(List<ProductVariant> variants) {
+        this.variants = variants;
     }
 }
 

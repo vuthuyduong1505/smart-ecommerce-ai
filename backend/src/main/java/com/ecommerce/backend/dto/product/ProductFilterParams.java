@@ -13,6 +13,9 @@ public class ProductFilterParams {
     private String status;
     private Boolean inStock;
     private String useCase;
+    private Integer ramGb;
+    private String cpu;
+    private String gpu;
 
     public ProductFilterParams() {}
 
@@ -94,6 +97,30 @@ public class ProductFilterParams {
 
     public void setUseCase(String useCase) {
         this.useCase = useCase;
+    }
+
+    public Integer getRamGb() {
+        return ramGb;
+    }
+
+    public void setRamGb(Integer ramGb) {
+        this.ramGb = ramGb;
+    }
+
+    public String getCpu() {
+        return cpu;
+    }
+
+    public void setCpu(String cpu) {
+        this.cpu = cpu;
+    }
+
+    public String getGpu() {
+        return gpu;
+    }
+
+    public void setGpu(String gpu) {
+        this.gpu = gpu;
     }
 }
 

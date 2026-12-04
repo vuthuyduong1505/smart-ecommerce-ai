@@ -38,5 +38,20 @@ export const productService = {
     const res = await apiClient.get<ApiResponse<Product>>(`/products/slug/${slug}`);
     return res.data.data;
   },
+
+  async getRelatedProducts(id: string, limit = 5): Promise<Product[]> {
+    const res = await apiClient.get<ApiResponse<Product[]>>(`/products/${id}/related`, {
+      params: { limit },
+    });
+    return res.data.data;
+  },
+
+  async getProductsBatch(ids: string[]): Promise<Product[]> {
+    if (!ids.length) return [];
+    const res = await apiClient.get<ApiResponse<Product[]>>('/products/batch', {
+      params: { ids: ids.join(',') },
+    });
+    return res.data.data;
+  },
 };
 

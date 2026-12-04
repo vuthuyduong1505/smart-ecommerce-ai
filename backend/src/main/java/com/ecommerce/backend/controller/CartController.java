@@ -11,6 +11,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/v1/cart")
 public class CartController {
@@ -55,6 +57,15 @@ public class CartController {
     ) {
         CartResponse cart = cartService.removeCartItem(userDetails.getId(), productId);
         return ResponseEntity.ok(ApiResponse.success("Đã xóa sản phẩm khỏi giỏ hàng.", cart));
+    }
+
+    @DeleteMapping("/items")
+    public ResponseEntity<ApiResponse<CartResponse>> removeCartItems(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @RequestBody List<String> productIds
+    ) {
+        CartResponse cart = cartService.removeCartItems(userDetails.getId(), productIds);
+        return ResponseEntity.ok(ApiResponse.success("Đã xóa các sản phẩm đã chọn khỏi giỏ hàng.", cart));
     }
 
     @DeleteMapping

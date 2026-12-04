@@ -4,6 +4,8 @@ import com.ecommerce.backend.model.ShippingAddress;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 
+import java.util.List;
+
 public class CheckoutRequest {
 
     @NotNull(message = "Địa chỉ nhận hàng không được để trống")
@@ -15,6 +17,8 @@ public class CheckoutRequest {
     private String paymentMethod = "COD";
 
     private String idempotencyKey;
+
+    private List<String> selectedProductIds;
 
     public CheckoutRequest() {}
 
@@ -48,5 +52,13 @@ public class CheckoutRequest {
 
     public void setIdempotencyKey(String idempotencyKey) {
         this.idempotencyKey = idempotencyKey;
+    }
+
+    public List<String> getSelectedProductIds() {
+        return selectedProductIds;
+    }
+
+    public void setSelectedProductIds(List<String> selectedProductIds) {
+        this.selectedProductIds = selectedProductIds;
     }
 }

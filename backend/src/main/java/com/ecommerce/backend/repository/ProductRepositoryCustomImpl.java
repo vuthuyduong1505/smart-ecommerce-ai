@@ -82,6 +82,19 @@ public class ProductRepositoryCustomImpl implements ProductRepositoryCustom {
             if (filter.getUseCase() != null && !filter.getUseCase().trim().isEmpty()) {
                 criteriaList.add(Criteria.where("attributes.useCases").is(filter.getUseCase().trim().toUpperCase()));
             }
+
+            // 8. Hardware spec filters
+            if (filter.getRamGb() != null) {
+                criteriaList.add(Criteria.where("attributes.ram.capacityGb").is(filter.getRamGb()));
+            }
+            if (filter.getCpu() != null && !filter.getCpu().trim().isEmpty()) {
+                Pattern cpuRegex = Pattern.compile(Pattern.quote(filter.getCpu().trim()), Pattern.CASE_INSENSITIVE);
+                criteriaList.add(Criteria.where("attributes.cpu.model").regex(cpuRegex));
+            }
+            if (filter.getGpu() != null && !filter.getGpu().trim().isEmpty()) {
+                Pattern gpuRegex = Pattern.compile(Pattern.quote(filter.getGpu().trim()), Pattern.CASE_INSENSITIVE);
+                criteriaList.add(Criteria.where("attributes.gpu.model").regex(gpuRegex));
+            }
         }
 
         if (!criteriaList.isEmpty()) {

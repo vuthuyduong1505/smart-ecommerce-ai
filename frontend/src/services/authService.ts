@@ -2,12 +2,24 @@ import { apiClient } from './api/client';
 import type { ApiResponse, PageResponse } from '../types/api';
 import type {
   User,
+  UserAddress,
   AuthResponse,
   LoginRequest,
   RegisterRequest,
   UpdateProfileRequest,
   ChangePasswordRequest,
 } from '../types/auth';
+import type { OrderResponse } from '../types/order';
+
+export interface UserOverviewResponse {
+  user: User;
+  totalOrders: number;
+  wishlistCount: number;
+  addressCount: number;
+  unreadNotificationCount: number;
+  defaultAddress?: UserAddress;
+  recentOrders: OrderResponse[];
+}
 
 export const authService = {
   /**
@@ -73,6 +85,41 @@ export const authService = {
    */
   async updateAdminUserStatus(id: string, status: string): Promise<User> {
     const res = await apiClient.put<ApiResponse<User>>(`/admin/users/${id}/status`, { status });
+    return res.data.data;
+  },
+
+  async updateAdminUserRole(id: string, role: string): Promise<User> {
+    const res = await apiClient.put<ApiResponse<User>>(`/admin/users/${id}/role`, { role });
+    return res.data.data;
+  },
+
+  async getOverview(): Promise<UserOverviewResponse> {
+    const res = await apiClient.get<ApiResponse<UserOverviewResponse>>('/users/me/overview');
+    return res.data.data;
+  },
+
+  async getAddresses(): Promise<UserAddress[]> {
+    const res = await apiClient.get<ApiResponse<UserAddress[]>>('/users/me/addresses');
+    return res.data.data;
+  },
+
+  async addAddress(data: UserAddress): Promise<UserAddress[]> {
+    const res = await apiClient.post<ApiResponse<UserAddress[]>>('/users/me/addresses', data);
+    return res.data.data;
+  },
+
+  async updateAddress(addressId: string, data: UserAddress): Promise<UserAddress[]> {
+    const res = await apiClient.put<ApiResponse<UserAddress[]>>(`/users/me/addresses/${addressId}`, data);
+    return res.data.data;
+  },
+
+  async deleteAddress(addressId: string): Promise<UserAddress[]> {
+    const res = await apiClient.delete<ApiResponse<UserAddress[]>>(`/users/me/addresses/${addressId}`);
+    return res.data.data;
+  },
+
+  async setDefaultAddress(addressId: string): Promise<UserAddress[]> {
+    const res = await apiClient.patch<ApiResponse<UserAddress[]>>(`/users/me/addresses/${addressId}/default`);
     return res.data.data;
   },
 };

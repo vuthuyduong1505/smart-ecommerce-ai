@@ -14,17 +14,23 @@ import {
   Package,
   Minus,
   Plus,
+  Heart,
+  Scale,
 } from 'lucide-react';
 import { productService } from '../../services/productService';
-import type { Product } from '../../types/product';
+import type { Product, ProductVariant } from '../../types/product';
 import { ProductSpecTable } from '../../components/product/ProductSpecTable';
+import { ProductCard } from '../../components/product/ProductCard';
 import { ProductThumbnail } from '../../components/common/ProductThumbnail';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 import { ErrorState } from '../../components/common/ErrorState';
 import { formatCurrency, calculateDiscountPercent } from '../../utils/formatters';
 import { useAuth } from '../../contexts/AuthContext';
 import { useCart } from '../../contexts/CartContext';
+import { useWishlist } from '../../contexts/WishlistContext';
+import { useCompare } from '../../contexts/CompareContext';
 import { ProductReviewSection } from '../../components/review/ProductReviewSection';
+import { ProductQuestionSection } from '../../components/review/ProductQuestionSection';
 
 export const ProductDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -32,8 +38,12 @@ export const ProductDetailPage: React.FC = () => {
 
   const { isAuthenticated } = useAuth();
   const { addToCart } = useCart();
+  const { isInWishlist, toggleWishlist } = useWishlist();
+  const { isInCompare, addToCompare, removeFromCompare } = useCompare();
 
   const [product, setProduct] = useState<Product | null>(null);
+  const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
+  const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
   const [selectedImage, setSelectedImage] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -71,6 +81,8 @@ export const ProductDetailPage: React.FC = () => {
           }
         }
         setProduct(data);
+        setSelectedVariant(data.variants && data.variants.length > 0 ? data.variants[0] : null);
+        productService.getRelatedProducts(data.id, 4).then(setRelatedProducts).catch(() => setRelatedProducts([]));
         const defaultImg =
           data.thumbnailUrl ||
           (data.images && data.images.length > 0 ? data.images[0] : '');
@@ -109,8 +121,8 @@ export const ProductDetailPage: React.FC = () => {
     }
     setActionLoading(true);
     try {
-      await addToCart(product.id, buyQuantity);
-      setToastMessage(`Đã thêm ${buyQuantity} laptop vào giỏ hàng thành công!`);
+      await addToCart(product.id, buyQuantity, selectedVariant?.sku, selectedVariant?.label);
+      setToastMessage(`Đã thêm ${buyQuantity} sản phẩm vào giỏ hàng thành công!`);
       setTimeout(() => setToastMessage(null), 3500);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Không thể thêm vào giỏ hàng.';
@@ -129,7 +141,7 @@ export const ProductDetailPage: React.FC = () => {
     }
     setActionLoading(true);
     try {
-      await addToCart(product.id, buyQuantity);
+      await addToCart(product.id, buyQuantity, selectedVariant?.sku, selectedVariant?.label);
       navigate('/checkout');
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Không thể thực hiện mua ngay.';
@@ -350,15 +362,15 @@ export const ProductDetailPage: React.FC = () => {
               </div>
 
               {/* Price Block */}
-              <div className="bg-slate-50/80 p-5 rounded-2xl border border-slate-200/80 mb-6">
+              <div className="bg-slate-50/80 p-5 rounded-2xl border border-slate-200/80 mb-5">
                 <div className="text-xs text-slate-500 font-medium mb-1">Giá bán niêm yết:</div>
                 <div className="flex items-baseline flex-wrap gap-3">
-                  <span className="text-3xl sm:text-4xl font-extrabold text-rose-600">
-                    {formatCurrency(product.salePrice)}
+                  <span className="text-3xl sm:text-4xl font-extrabold text-rose-600 tabular-nums">
+                    {formatCurrency(selectedVariant?.salePrice ?? product.salePrice)}
                   </span>
-                  {product.listPrice > product.salePrice && (
-                    <span className="text-base text-slate-400 line-through font-medium">
-                      {formatCurrency(product.listPrice)}
+                  {(selectedVariant?.listPrice ?? product.listPrice) > (selectedVariant?.salePrice ?? product.salePrice) && (
+                    <span className="text-base text-slate-400 line-through font-medium tabular-nums">
+                      {formatCurrency(selectedVariant?.listPrice ?? product.listPrice)}
                     </span>
                   )}
                   {discountPercent != null && discountPercent > 0 && (
@@ -367,10 +379,45 @@ export const ProductDetailPage: React.FC = () => {
                     </span>
                   )}
                 </div>
-                <div className="text-xs text-slate-400 mt-2">
-                  * Giá tham chiếu từ hệ thống dữ liệu Catalog sản phẩm.
+                <div className="text-xs text-slate-400 mt-2 flex items-center gap-3">
+                  <span>* Đã bao gồm VAT & Bảo hành chính hãng.</span>
+                  {product.soldCount ? <span>· Đã bán {product.soldCount} sản phẩm</span> : null}
                 </div>
               </div>
+
+              {/* Variants Selector */}
+              {product.variants && product.variants.length > 0 && (
+                <div className="mb-6">
+                  <span className="text-xs font-bold text-slate-700 uppercase tracking-wider block mb-2.5">
+                    Chọn phiên bản cấu hình / màu sắc:
+                  </span>
+                  <div className="flex flex-wrap gap-2.5">
+                    {product.variants.map((v) => {
+                      const active = selectedVariant?.sku === v.sku;
+                      return (
+                        <button
+                          key={v.sku}
+                          type="button"
+                          onClick={() => setSelectedVariant(v)}
+                          className={`px-3.5 py-2 rounded-xl border text-xs font-semibold transition-all flex items-center gap-2 ${
+                            active
+                              ? 'border-slate-900 bg-slate-900 text-white shadow-xs'
+                              : 'border-slate-200 bg-white text-slate-700 hover:border-slate-400'
+                          }`}
+                        >
+                          {v.colorHex && (
+                            <span
+                              className="w-3 h-3 rounded-full border border-white/40 shrink-0"
+                              style={{ backgroundColor: v.colorHex }}
+                            />
+                          )}
+                          <span>{v.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
               {/* Key Specs Highlights */}
               {product.attributes && (
@@ -488,6 +535,43 @@ export const ProductDetailPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => {
+                      if (!isAuthenticated) {
+                        navigate('/login');
+                        return;
+                      }
+                      toggleWishlist(product.id);
+                    }}
+                    title="Thêm vào yêu thích"
+                    className={`p-3.5 rounded-xl border transition-all flex items-center justify-center ${
+                      isInWishlist(product.id)
+                        ? 'bg-rose-600 text-white border-rose-600'
+                        : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    <Heart className={`w-5 h-5 ${isInWishlist(product.id) ? 'fill-white' : ''}`} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (isInCompare(product.id)) {
+                        removeFromCompare(product.id);
+                      } else {
+                        const res = addToCompare(product);
+                        if (!res.added && res.message) alert(res.message);
+                      }
+                    }}
+                    title="So sánh sản phẩm"
+                    className={`p-3.5 rounded-xl border transition-all flex items-center justify-center ${
+                      isInCompare(product.id)
+                        ? 'bg-slate-900 text-white border-slate-900'
+                        : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    <Scale className="w-5 h-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
                       if (navigator.share) {
                         navigator.share({ title: product.name, url: window.location.href });
                       } else {
@@ -551,6 +635,25 @@ export const ProductDetailPage: React.FC = () => {
 
         {/* Product Reviews & Rating Summary */}
         <ProductReviewSection productId={product.id} productName={product.name} />
+
+        {/* Product Q&A */}
+        <div className="mt-8">
+          <ProductQuestionSection productId={product.id} productName={product.name} />
+        </div>
+
+        {/* Related Products (You May Also Like) */}
+        {relatedProducts.length > 0 && (
+          <div className="mt-10">
+            <h2 className="text-xl sm:text-2xl font-black text-slate-900 mb-5">
+              Có Thể Bạn Sẽ Thích
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {relatedProducts.map((rel) => (
+                <ProductCard key={rel.id} product={rel} />
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

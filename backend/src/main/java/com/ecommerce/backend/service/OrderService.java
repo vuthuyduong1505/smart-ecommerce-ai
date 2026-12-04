@@ -13,6 +13,7 @@ import com.ecommerce.backend.repository.OrderRepository;
 import com.ecommerce.backend.repository.ProductRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -37,6 +38,9 @@ public class OrderService {
     private final ProductRepository productRepository;
     private final InventoryService inventoryService;
     private final CartService cartService;
+
+    @Autowired(required = false)
+    private NotificationService notificationService;
 
     public OrderService(OrderRepository orderRepository,
                         CartRepository cartRepository,
@@ -81,9 +85,22 @@ public class OrderService {
             throw new BadRequestException("Giỏ hàng của bạn đang trống.");
         }
 
+        List<CartItem> itemsToCheckout;
+        if (req.getSelectedProductIds() != null && !req.getSelectedProductIds().isEmpty()) {
+            Set<String> selectedSet = new HashSet<>(req.getSelectedProductIds());
+            itemsToCheckout = cart.getItems().stream()
+                    .filter(item -> selectedSet.contains(item.getProductId()))
+                    .collect(Collectors.toList());
+            if (itemsToCheckout.isEmpty()) {
+                throw new BadRequestException("Vui lòng chọn ít nhất một sản phẩm hợp lệ để thanh toán.");
+            }
+        } else {
+            itemsToCheckout = new ArrayList<>(cart.getItems());
+        }
+
         // 3. Kiểm tra sản phẩm và tồn kho sơ bộ trước khi giữ hàng
         List<Product> productsToOrder = new ArrayList<>();
-        for (CartItem item : cart.getItems()) {
+        for (CartItem item : itemsToCheckout) {
             Product product = productRepository.findById(item.getProductId())
                     .orElseThrow(() -> new BadRequestException("Sản phẩm trong giỏ không còn tồn tại: " + item.getProductId()));
 
@@ -101,7 +118,7 @@ public class OrderService {
 
         // 4. Thực hiện Atomic Reservation trên từng sản phẩm (15 phút)
         List<CartItem> successfullyReserved = new ArrayList<>();
-        for (CartItem item : cart.getItems()) {
+        for (CartItem item : itemsToCheckout) {
             boolean reserved = inventoryService.reserveStock(item.getProductId(), item.getQuantity());
             if (!reserved) {
                 // Rollback các sản phẩm đã reserve trước đó
@@ -121,11 +138,20 @@ public class OrderService {
             List<OrderItem> orderItems = new ArrayList<>();
             BigDecimal subtotal = BigDecimal.ZERO;
 
-            for (int i = 0; i < cart.getItems().size(); i++) {
-                CartItem cartItem = cart.getItems().get(i);
+            for (int i = 0; i < itemsToCheckout.size(); i++) {
+                CartItem cartItem = itemsToCheckout.get(i);
                 Product product = productsToOrder.get(i);
 
                 BigDecimal unitPrice = product.getSalePrice();
+                if (cartItem.getVariantSku() != null && product.getVariants() != null) {
+                    Optional<ProductVariant> vOpt = product.getVariants().stream()
+                            .filter(v -> cartItem.getVariantSku().equalsIgnoreCase(v.getSku()))
+                            .findFirst();
+                    if (vOpt.isPresent() && vOpt.get().getSalePrice() != null) {
+                        unitPrice = vOpt.get().getSalePrice();
+                    }
+                }
+
                 OrderItem orderItem = new OrderItem(
                         product.getId(),
                         product.getSku(),
@@ -135,6 +161,8 @@ public class OrderService {
                         unitPrice,
                         cartItem.getQuantity()
                 );
+                orderItem.setVariantSku(cartItem.getVariantSku());
+                orderItem.setVariantLabel(cartItem.getVariantLabel());
                 orderItems.add(orderItem);
                 subtotal = subtotal.add(orderItem.getTotalPrice());
             }
@@ -166,8 +194,22 @@ public class OrderService {
 
             order = orderRepository.save(order);
 
-            // 6. Xóa giỏ hàng sau khi tạo đơn thành công
-            cartService.clearCart(userId);
+            // 6. Xóa các sản phẩm đã đặt khỏi giỏ hàng
+            if (req.getSelectedProductIds() != null && !req.getSelectedProductIds().isEmpty()) {
+                cartService.removeCartItems(userId, req.getSelectedProductIds());
+            } else {
+                cartService.clearCart(userId);
+            }
+
+            if (notificationService != null) {
+                notificationService.createNotification(
+                        userId,
+                        "Đặt hàng thành công #" + order.getOrderCode(),
+                        "Đơn hàng COD trị giá " + grandTotal + " ₫ đang chờ xác nhận.",
+                        "ORDER_STATUS",
+                        order.getId()
+                );
+            }
 
             log.info("Order created successfully: orderCode={}, grandTotal={}", order.getOrderCode(), grandTotal);
             return mapToOrderResponse(order);
@@ -334,6 +376,13 @@ public class OrderService {
             if (order.getPayment() != null) {
                 order.getPayment().setPaidAt(Instant.now());
             }
+            for (OrderItem item : order.getItems()) {
+                productRepository.findById(item.getProductId()).ifPresent(p -> {
+                    int currentSold = p.getSoldCount() != null ? p.getSoldCount() : 0;
+                    p.setSoldCount(currentSold + item.getQuantity());
+                    productRepository.save(p);
+                });
+            }
 
         } else if (targetStatus == OrderStatus.CANCELLED) {
             releaseOrRestoreOrderStock(order);
@@ -345,8 +394,31 @@ public class OrderService {
 
         order.setUpdatedAt(Instant.now());
         order = orderRepository.save(order);
+        if (notificationService != null) {
+            notificationService.createNotification(
+                    order.getUserId(),
+                    "Cập nhật đơn hàng #" + order.getOrderCode(),
+                    "Đơn hàng của bạn đã chuyển sang trạng thái: " + targetStatus,
+                    "ORDER_STATUS",
+                    order.getId()
+            );
+        }
         log.info("Admin updated order {} to status {}", order.getOrderCode(), targetStatus);
         return mapToOrderResponse(order);
+    }
+
+    public OrderResponse trackOrderByCode(String orderCode) {
+        if (orderCode == null || orderCode.isBlank()) {
+            throw new BadRequestException("Vui lòng nhập mã đơn hàng.");
+        }
+        Order order = orderRepository.findByOrderCode(orderCode.trim().toUpperCase())
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng với mã: " + orderCode));
+        OrderResponse resp = mapToOrderResponse(order);
+        if (resp.getShippingAddress() != null) {
+            // Che bớt thông tin nhạy cảm khi tra cứu công khai
+            resp.getShippingAddress().setFullAddress("*** (Đã ẩn vì lý do bảo mật)");
+        }
+        return resp;
     }
 
     private void releaseOrRestoreOrderStock(Order order) {
@@ -394,6 +466,8 @@ public class OrderService {
                 OrderItemResponse itemResp = new OrderItemResponse();
                 itemResp.setProductId(item.getProductId());
                 itemResp.setSku(item.getSku());
+                itemResp.setVariantSku(item.getVariantSku());
+                itemResp.setVariantLabel(item.getVariantLabel());
                 itemResp.setProductName(item.getProductName());
                 String slug = item.getProductSlug();
                 if (slug == null || slug.isEmpty()) {

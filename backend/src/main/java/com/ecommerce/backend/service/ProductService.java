@@ -5,6 +5,7 @@ import com.ecommerce.backend.dto.product.ProductCreateRequest;
 import com.ecommerce.backend.dto.product.ProductFilterParams;
 import com.ecommerce.backend.dto.product.ProductResponse;
 import com.ecommerce.backend.dto.product.ProductUpdateRequest;
+import com.ecommerce.backend.exception.BadRequestException;
 import com.ecommerce.backend.exception.DuplicateResourceException;
 import com.ecommerce.backend.exception.ResourceNotFoundException;
 import com.ecommerce.backend.model.Brand;
@@ -16,10 +17,13 @@ import com.ecommerce.backend.repository.CategoryRepository;
 import com.ecommerce.backend.repository.ProductRepository;
 import com.ecommerce.backend.validation.LaptopAttributeValidator;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.util.List;
 
 @Service
 public class ProductService {
@@ -102,6 +106,7 @@ public class ProductService {
         product.setDescription(request.getDescription());
         product.setTags(request.getTags());
         product.setAttributes(request.getAttributes());
+        product.setVariants(request.getVariants());
         product.setCreatedAt(Instant.now());
         product.setUpdatedAt(Instant.now());
         product.recalculateInStock();
@@ -176,6 +181,9 @@ public class ProductService {
             }
             product.setAttributes(request.getAttributes());
         }
+        if (request.getVariants() != null) {
+            product.setVariants(request.getVariants());
+        }
 
         product.setUpdatedAt(Instant.now());
         product.recalculateInStock();
@@ -190,6 +198,41 @@ public class ProductService {
         product.setStatus("ARCHIVED");
         product.setUpdatedAt(Instant.now());
         productRepository.save(product);
+    }
+
+    public ProductResponse updateProductStatus(String id, String status) {
+        if (status == null || !status.matches("^(DRAFT|ACTIVE|ARCHIVED)$")) {
+            throw new BadRequestException("Trạng thái không hợp lệ. Chỉ chấp nhận: DRAFT, ACTIVE, ARCHIVED");
+        }
+        Product product = findEntityById(id);
+        product.setStatus(status);
+        product.setUpdatedAt(Instant.now());
+        return ProductResponse.from(productRepository.save(product));
+    }
+
+    public List<ProductResponse> getRelatedProducts(String id, int limit) {
+        Product current = findEntityById(id);
+        ProductFilterParams filter = new ProductFilterParams();
+        filter.setCategorySlug(current.getCategorySlug());
+        filter.setStatus("ACTIVE");
+        Page<Product> candidates = productRepository.findWithFilters(
+                filter,
+                PageRequest.of(0, Math.max(limit + 2, 6), Sort.by(Sort.Direction.DESC, "soldCount", "createdAt"))
+        );
+        return candidates.getContent().stream()
+                .filter(p -> !p.getId().equals(id))
+                .limit(limit)
+                .map(ProductResponse::from)
+                .toList();
+    }
+
+    public List<ProductResponse> getProductsByIds(List<String> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        return productRepository.findAllById(ids).stream()
+                .map(ProductResponse::from)
+                .toList();
     }
 
     private Product findEntityById(String id) {

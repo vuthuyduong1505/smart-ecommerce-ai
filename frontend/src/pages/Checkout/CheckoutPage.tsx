@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useLocation } from 'react-router-dom';
 import {
   CreditCard,
   Truck,
@@ -18,8 +18,18 @@ import { orderService } from '../../services/orderService';
 
 export const CheckoutPage: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { currentUser } = useAuth();
   const { cart, refreshCart } = useCart();
+
+  const selectedProductIds: string[] | undefined = (location.state as any)?.selectedProductIds;
+  const checkoutItems = cart
+    ? selectedProductIds && selectedProductIds.length > 0
+      ? cart.items.filter((it) => selectedProductIds.includes(it.productId))
+      : cart.items
+    : [];
+  const checkoutQty = checkoutItems.reduce((s, it) => s + it.quantity, 0);
+  const checkoutSubtotal = checkoutItems.reduce((s, it) => s + it.totalPrice, 0);
 
   const [receiverName, setReceiverName] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
@@ -74,6 +84,7 @@ export const CheckoutPage: React.FC = () => {
         },
         notes: notes.trim() || undefined,
         paymentMethod: 'COD',
+        selectedProductIds: selectedProductIds && selectedProductIds.length > 0 ? selectedProductIds : undefined,
       });
 
       // Làm mới giỏ hàng (vì backend đã xóa giỏ)
@@ -146,9 +157,37 @@ export const CheckoutPage: React.FC = () => {
           <div className="lg:col-span-2 space-y-6">
             {/* 1. Recipient Information */}
             <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-xs">
-              <h2 className="text-base sm:text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
-                <MapPin className="w-5 h-5 text-rose-600" /> 1. Thông Tin Nhận Hàng
-              </h2>
+              <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
+                <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                  <MapPin className="w-5 h-5 text-rose-600" /> 1. Thông Tin Nhận Hàng
+                </h2>
+                <Link to="/account/addresses" className="text-xs font-bold text-rose-600 hover:underline">
+                  Quản lý sổ địa chỉ
+                </Link>
+              </div>
+
+              {currentUser?.addresses && currentUser.addresses.length > 0 && (
+                <div className="mb-4 flex flex-wrap gap-2">
+                  {currentUser.addresses.map((addr, idx) => {
+                    const addrStr = [addr.street, addr.ward, addr.district, addr.province].filter(Boolean).join(', ');
+                    return (
+                      <button
+                        key={addr.id || idx}
+                        type="button"
+                        onClick={() => {
+                          setReceiverName(addr.receiverName);
+                          setPhoneNumber(addr.phoneNumber);
+                          setFullAddress(addrStr);
+                        }}
+                        className="text-left px-3 py-2 rounded-xl border border-slate-200 hover:border-slate-900 bg-slate-50 text-xs transition-colors"
+                      >
+                        <span className="font-bold text-slate-900 block">{addr.receiverName} · {addr.phoneNumber}</span>
+                        <span className="text-[11px] text-slate-500 line-clamp-1">{addrStr}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -243,11 +282,11 @@ export const CheckoutPage: React.FC = () => {
             {/* 3. Items list preview */}
             <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-xs">
               <h2 className="text-base sm:text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
-                <Laptop className="w-5 h-5 text-rose-600" /> 3. Danh Sách Sản Phẩm ({cart.totalQuantity})
+                <Laptop className="w-5 h-5 text-rose-600" /> 3. Danh Sách Sản Phẩm ({checkoutQty})
               </h2>
 
               <div className="divide-y divide-slate-100">
-                {cart.items.map((item) => (
+                {checkoutItems.map((item) => (
                   <div key={item.productId} className="py-3 flex items-center justify-between gap-4">
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-12 h-12 rounded-lg bg-slate-100 p-1 shrink-0 flex items-center justify-center">
@@ -288,8 +327,8 @@ export const CheckoutPage: React.FC = () => {
 
               <div className="space-y-3 text-sm">
                 <div className="flex justify-between text-slate-600">
-                  <span>Tiền hàng ({cart.totalQuantity} món)</span>
-                  <span className="font-semibold text-slate-900">{formatPrice(cart.subtotal)}</span>
+                  <span>Tiền hàng ({checkoutQty} món)</span>
+                  <span className="font-semibold text-slate-900">{formatPrice(checkoutSubtotal)}</span>
                 </div>
                 <div className="flex justify-between text-slate-600">
                   <span>Phí giao hàng</span>
@@ -303,7 +342,7 @@ export const CheckoutPage: React.FC = () => {
                 <div className="pt-3 border-t border-slate-100 flex justify-between items-baseline">
                   <span className="text-base font-bold text-slate-900">Tổng thanh toán</span>
                   <span className="text-2xl font-black text-rose-600">
-                    {formatPrice(cart.subtotal)}
+                    {formatPrice(checkoutSubtotal)}
                   </span>
                 </div>
               </div>

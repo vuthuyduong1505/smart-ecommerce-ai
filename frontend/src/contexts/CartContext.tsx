@@ -8,9 +8,10 @@ interface CartContextType {
   cartCount: number;
   loading: boolean;
   refreshCart: () => Promise<void>;
-  addToCart: (productId: string, quantity?: number) => Promise<void>;
+  addToCart: (productId: string, quantity?: number, variantSku?: string, variantLabel?: string) => Promise<void>;
   updateQuantity: (productId: string, quantity: number) => Promise<void>;
   removeItem: (productId: string) => Promise<void>;
+  removeItems: (productIds: string[]) => Promise<void>;
   clearCart: () => Promise<void>;
 }
 
@@ -41,10 +42,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     refreshCart();
   }, [refreshCart]);
 
-  const addToCart = async (productId: string, quantity = 1) => {
+  const addToCart = async (productId: string, quantity = 1, variantSku?: string, variantLabel?: string) => {
     setLoading(true);
     try {
-      const updatedCart = await cartService.addToCart({ productId, quantity });
+      const updatedCart = await cartService.addToCart({ productId, quantity, variantSku, variantLabel });
       setCart(updatedCart);
     } finally {
       setLoading(false);
@@ -65,6 +66,16 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setLoading(true);
     try {
       const updatedCart = await cartService.removeCartItem(productId);
+      setCart(updatedCart);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const removeItems = async (productIds: string[]) => {
+    setLoading(true);
+    try {
+      const updatedCart = await cartService.removeCartItems(productIds);
       setCart(updatedCart);
     } finally {
       setLoading(false);
@@ -93,6 +104,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         addToCart,
         updateQuantity,
         removeItem,
+        removeItems,
         clearCart,
       }}
     >

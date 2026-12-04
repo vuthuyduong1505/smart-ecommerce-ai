@@ -4,6 +4,7 @@ import com.ecommerce.backend.model.Brand;
 import com.ecommerce.backend.model.Category;
 import com.ecommerce.backend.model.Inventory;
 import com.ecommerce.backend.model.Product;
+import com.ecommerce.backend.model.ProductVariant;
 import com.ecommerce.backend.model.RatingSummary;
 import com.ecommerce.backend.repository.BrandRepository;
 import com.ecommerce.backend.repository.CategoryRepository;
@@ -63,6 +64,12 @@ public class DataSeeder implements CommandLineRunner {
 
         // 3. Seed Laptop Products
         seedLaptopProducts(categories, brands);
+
+        // 4. Seed PC, Monitor, Components & Accessories
+        seedTechProducts(categories, brands);
+
+        // 5. Migrate existing dummy cdn.example.com images to local assets
+        migrateExistingDummyImages();
     }
 
     private Map<String, Category> seedCategories() {
@@ -80,9 +87,10 @@ public class DataSeeder implements CommandLineRunner {
         map.put("laptop-van-phong", laptopOffice);
 
         // Other Root Categories
-        map.put("phone", getOrCreateCategory("Điện Thoại", "phone", "Điện thoại thông minh Smartphone", null, 2));
-        map.put("tablet", getOrCreateCategory("Máy Tính Bảng", "tablet", "Máy tính bảng Tablet giải trí và làm việc", null, 3));
-        map.put("accessories", getOrCreateCategory("Phụ Kiện", "accessories", "Phụ kiện công nghệ cao cấp", null, 4));
+        map.put("pc", getOrCreateCategory("PC & Máy Tính Bàn", "pc", "PC Gaming, Workstation và máy tính để bàn hiệu năng cao", null, 2));
+        map.put("monitor", getOrCreateCategory("Màn Hình", "monitor", "Màn hình đồ họa 4K, Gaming tần số quét cao", null, 3));
+        map.put("components", getOrCreateCategory("Linh Kiện Máy Tính", "components", "Card đồ họa VGA, SSD NVMe, RAM DDR5 chính hãng", null, 4));
+        map.put("accessories", getOrCreateCategory("Phụ Kiện", "accessories", "Bàn phím cơ, chuột không dây và phụ kiện công nghệ", null, 5));
 
         return map;
     }
@@ -98,13 +106,17 @@ public class DataSeeder implements CommandLineRunner {
 
     private Map<String, Brand> seedBrands() {
         Map<String, Brand> map = new HashMap<>();
-        map.put("Dell", getOrCreateBrand("Dell", "dell", "Thương hiệu máy tính cao cấp từ Mỹ", "https://cdn.example.com/brands/dell.png", "https://www.dell.com"));
-        map.put("Apple", getOrCreateBrand("Apple", "apple", "Tập đoàn công nghệ Apple danh tiếng", "https://cdn.example.com/brands/apple.png", "https://www.apple.com"));
-        map.put("Asus", getOrCreateBrand("Asus", "asus", "Thương hiệu laptop gaming và đồ họa hàng đầu", "https://cdn.example.com/brands/asus.png", "https://www.asus.com"));
-        map.put("Lenovo", getOrCreateBrand("Lenovo", "lenovo", "Dòng máy tính ThinkPad và Legion bền bỉ", "https://cdn.example.com/brands/lenovo.png", "https://www.lenovo.com"));
-        map.put("HP", getOrCreateBrand("HP", "hp", "Thương hiệu máy tính HP cá nhân và doanh nghiệp", "https://cdn.example.com/brands/hp.png", "https://www.hp.com"));
-        map.put("Acer", getOrCreateBrand("Acer", "acer", "Dòng laptop Predator và Nitro tối ưu hiệu năng", "https://cdn.example.com/brands/acer.png", "https://www.acer.com"));
-        map.put("MSI", getOrCreateBrand("MSI", "msi", "Chuyên gia phần cứng gaming và đồ họa chuyên nghiệp", "https://cdn.example.com/brands/msi.png", "https://www.msi.com"));
+        map.put("Dell", getOrCreateBrand("Dell", "dell", "Thương hiệu máy tính cao cấp từ Mỹ", "", "https://www.dell.com"));
+        map.put("Apple", getOrCreateBrand("Apple", "apple", "Tập đoàn công nghệ Apple danh tiếng", "", "https://www.apple.com"));
+        map.put("Asus", getOrCreateBrand("Asus", "asus", "Thương hiệu laptop, PC và linh kiện hàng đầu", "", "https://www.asus.com"));
+        map.put("Lenovo", getOrCreateBrand("Lenovo", "lenovo", "Dòng máy tính ThinkPad và Legion bền bỉ", "", "https://www.lenovo.com"));
+        map.put("HP", getOrCreateBrand("HP", "hp", "Thương hiệu máy tính HP cá nhân và doanh nghiệp", "", "https://www.hp.com"));
+        map.put("Acer", getOrCreateBrand("Acer", "acer", "Dòng laptop Predator và Nitro tối ưu hiệu năng", "", "https://www.acer.com"));
+        map.put("MSI", getOrCreateBrand("MSI", "msi", "Chuyên gia phần cứng gaming và đồ họa chuyên nghiệp", "", "https://www.msi.com"));
+        map.put("LG", getOrCreateBrand("LG", "lg", "Màn hình UltraGear và UltraFine sắc nét", "", "https://www.lg.com"));
+        map.put("Samsung", getOrCreateBrand("Samsung", "samsung", "SSD NVMe tốc độ cao và màn hình Odyssey", "", "https://www.samsung.com"));
+        map.put("Logitech", getOrCreateBrand("Logitech", "logitech", "Thiết bị ngoại vi, bàn phím cơ và chuột không dây", "", "https://www.logitech.com"));
+        map.put("Corsair", getOrCreateBrand("Corsair", "corsair", "RAM DDR5, nguồn và tản nhiệt hiệu năng cao", "", "https://www.corsair.com"));
         return map;
     }
 
@@ -433,15 +445,15 @@ public class DataSeeder implements CommandLineRunner {
         p.setCurrency("VND");
         p.setInventory(new Inventory(stockQty, 0));
         p.setStatus("ACTIVE");
-        p.setThumbnailUrl("https://cdn.example.com/products/" + slug + "-thumb.jpg");
-        p.setImages(List.of(
-                "https://cdn.example.com/products/" + slug + "-1.jpg",
-                "https://cdn.example.com/products/" + slug + "-2.jpg"
-        ));
+        String imgPath = resolveLaptopImage(category.getSlug(), brand.getName());
+        p.setThumbnailUrl(imgPath);
+        p.setImages(List.of(imgPath));
         p.setShortDescription(shortDesc);
         p.setDescription(fullDesc);
         p.setTags(tags);
         p.setAttributes(specs);
+        p.setVariants(buildDefaultLaptopVariants(sku, brand.getName(), listPrice, salePrice, stockQty, specs));
+        p.setSoldCount(12 + Math.abs(sku.hashCode() % 180));
         p.setRatingSummary(new RatingSummary(4.8, 12));
         p.setIsSynthetic(true);
         p.setDataOrigin("SYNTHETIC");
@@ -449,6 +461,230 @@ public class DataSeeder implements CommandLineRunner {
         p.setUpdatedAt(Instant.now());
         p.recalculateInStock();
         return p;
+    }
+
+    private String resolveLaptopImage(String categorySlug, String brandName) {
+        if ("Apple".equalsIgnoreCase(brandName)) {
+            return "/images/products/laptop-macbook.jpg";
+        }
+        if ("laptop-gaming".equalsIgnoreCase(categorySlug)) {
+            return "/images/products/laptop-gaming.jpg";
+        }
+        return "/images/products/laptop-ultrabook.jpg";
+    }
+
+    private List<ProductVariant> buildDefaultLaptopVariants(String baseSku, String brandName,
+                                                              BigDecimal listPrice, BigDecimal salePrice,
+                                                              int stockQty, Map<String, Object> specs) {
+        int baseRam = 16;
+        int baseStorage = 512;
+        if (specs != null) {
+            Object ramObj = specs.get("ram");
+            if (ramObj instanceof Map<?, ?> ramMap && ramMap.get("capacityGb") instanceof Number n) {
+                baseRam = n.intValue();
+            }
+            Object stObj = specs.get("storage");
+            if (stObj instanceof Map<?, ?> stMap && stMap.get("capacityGb") instanceof Number n) {
+                baseStorage = n.intValue();
+            }
+        }
+        String baseColor = "Apple".equalsIgnoreCase(brandName) ? "Xám Không Gian" : "Đen Carbon";
+        String baseHex = "Apple".equalsIgnoreCase(brandName) ? "#475569" : "#1E293B";
+        BigDecimal upgradeDelta = new BigDecimal("4000000");
+
+        return List.of(
+                new ProductVariant(baseSku + "-STD", baseRam + "GB / " + baseStorage + "GB · " + baseColor,
+                        baseColor, baseHex, baseRam, baseStorage, listPrice, salePrice, stockQty),
+                new ProductVariant(baseSku + "-PRO", (baseRam * 2) + "GB / " + Math.max(1024, baseStorage * 2) + "GB · Bạc Titan",
+                        "Bạc Titan", "#94A3B8", baseRam * 2, Math.max(1024, baseStorage * 2),
+                        listPrice.add(upgradeDelta), salePrice.add(upgradeDelta), Math.max(3, stockQty / 2))
+        );
+    }
+
+    private void seedTechProducts(Map<String, Category> categories, Map<String, Brand> brands) {
+        List<Product> items = new ArrayList<>();
+
+        Category pcCat = categories.get("pc");
+        Category monCat = categories.get("monitor");
+        Category compCat = categories.get("components");
+        Category accCat = categories.get("accessories");
+
+        items.add(createTechProduct("PC-ASUS-ROG-01", "PC Gaming Asus ROG Strix RTX 4070 Super i7-14700K",
+                "pc-gaming-asus-rog-strix-rtx-4070-super", pcCat, brands.get("Asus"),
+                new BigDecimal("48990000"), new BigDecimal("44990000"), 14, "/images/products/pc-gaming.jpg",
+                "PC Gaming hiệu năng đỉnh cao Intel Core i7-14700K, RTX 4070 Super 12GB, RAM 32GB DDR5",
+                "Cấu hình PC lắp sẵn chuẩn mực cho game thủ 2K/4K và nhà sáng tạo nội dung chuyên nghiệp.",
+                List.of("pc", "gaming", "rtx4070", "i7"),
+                Map.of("cpu", Map.of("model", "Intel Core i7-14700K", "cores", 20),
+                        "gpu", Map.of("model", "NVIDIA GeForce RTX 4070 Super", "vramGb", 12),
+                        "ram", Map.of("capacityGb", 32, "ramType", "DDR5"),
+                        "storage", Map.of("capacityGb", 1024, "storageType", "SSD NVMe Gen4"),
+                        "useCases", List.of("GAMING", "CREATIVE_DESIGN", "DATA_AI"))));
+
+        items.add(createTechProduct("PC-MSI-AERO-02", "PC Workstation MSI Infinite AI RTX 4080 Super",
+                "pc-workstation-msi-infinite-ai-rtx-4080", pcCat, brands.get("MSI"),
+                new BigDecimal("68990000"), new BigDecimal("63990000"), 8, "/images/products/pc-gaming.jpg",
+                "Máy trạm AI & Render chuyên sâu Core Ultra 9, RTX 4080 Super 16GB, RAM 64GB DDR5",
+                "Hệ thống tản nhiệt nước AIO 360mm vận hành êm ái 24/7 cho tác vụ AI và dựng phim.",
+                List.of("pc", "workstation", "ai", "rtx4080"),
+                Map.of("cpu", Map.of("model", "Intel Core Ultra 9 285K", "cores", 24),
+                        "gpu", Map.of("model", "NVIDIA GeForce RTX 4080 Super", "vramGb", 16),
+                        "ram", Map.of("capacityGb", 64, "ramType", "DDR5"),
+                        "storage", Map.of("capacityGb", 2048, "storageType", "SSD NVMe Gen4"),
+                        "useCases", List.of("DATA_AI", "CREATIVE_DESIGN", "GAMING"))));
+
+        items.add(createTechProduct("MON-LG-27GP-01", "Màn hình Gaming LG UltraGear 27 inch 4K 144Hz Nano IPS",
+                "man-hinh-lg-ultragear-27-4k-144hz", monCat, brands.get("LG"),
+                new BigDecimal("16990000"), new BigDecimal("13990000"), 22, "/images/products/monitor-4k.jpg",
+                "Tấm nền Nano IPS 4K UHD sắc nét, tần số quét 144Hz, 1ms GtG, hỗ trợ G-Sync",
+                "Màn hình đa năng cho cả làm việc đồ họa chuẩn màu DCI-P3 98% và chơi game tốc độ cao.",
+                List.of("monitor", "lg", "4k", "144hz", "ips"),
+                Map.of("display", Map.of("sizeInches", 27.0, "resolution", "4K UHD (3840 x 2160) Nano IPS", "refreshRateHz", 144),
+                        "useCases", List.of("GAMING", "CREATIVE_DESIGN", "OFFICE"))));
+
+        items.add(createTechProduct("MON-DELL-U27-02", "Màn hình Đồ Họa Dell UltraSharp 27 inch 4K USB-C Hub",
+                "man-hinh-dell-ultrasharp-27-4k-usbc", monCat, brands.get("Dell"),
+                new BigDecimal("15490000"), new BigDecimal("13490000"), 18, "/images/products/monitor-4k.jpg",
+                "IPS Black tương phản 2000:1, sạc ngược USB-C 90W tiện lợi cho MacBook & Ultrabook",
+                "Lựa chọn hàng đầu cho lập trình viên và designer cần không gian hiển thị sắc nét chỉ với 1 dây cáp.",
+                List.of("monitor", "dell", "ultrasharp", "4k", "usbc"),
+                Map.of("display", Map.of("sizeInches", 27.0, "resolution", "4K UHD (3840 x 2160) IPS Black", "refreshRateHz", 60),
+                        "useCases", List.of("OFFICE", "CREATIVE_DESIGN"))));
+
+        items.add(createTechProduct("MON-SAM-G7-03", "Màn hình Samsung Odyssey 32 inch QHD 240Hz",
+                "man-hinh-samsung-odyssey-32-qhd-240hz", monCat, brands.get("Samsung"),
+                new BigDecimal("14990000"), new BigDecimal("11990000"), 15, "/images/products/monitor-4k.jpg",
+                "Tần số quét siêu mượt 240Hz, độ phân giải QHD 2K, HDR600 sống động",
+                "Tối ưu trải nghiệm eSports FPS và giải trí đỉnh cao.",
+                List.of("monitor", "samsung", "240hz", "qhd"),
+                Map.of("display", Map.of("sizeInches", 32.0, "resolution", "QHD (2560 x 1440)", "refreshRateHz", 240),
+                        "useCases", List.of("GAMING"))));
+
+        items.add(createTechProduct("CMP-ASUS-4070-01", "Card đồ họa Asus TUF Gaming GeForce RTX 4070 Ti Super 16GB",
+                "card-do-hoa-asus-tuf-rtx-4070-ti-super-16gb", compCat, brands.get("Asus"),
+                new BigDecimal("25990000"), new BigDecimal("23490000"), 12, "/images/products/component-gpu.jpg",
+                "GPU 16GB GDDR6X mạnh mẽ cho game 4K, AI Local LLM & Render 3D",
+                "Thiết kế 3 quạt tản nhiệt Axial-tech bền bỉ chuẩn quân đội TUF.",
+                List.of("gpu", "vga", "rtx4070ti", "asus"),
+                Map.of("gpu", Map.of("model", "NVIDIA GeForce RTX 4070 Ti Super", "vramGb", 16),
+                        "useCases", List.of("GAMING", "DATA_AI", "CREATIVE_DESIGN"))));
+
+        items.add(createTechProduct("CMP-SAM-990P-02", "Ổ cứng SSD Samsung 990 PRO 2TB NVMe M.2 PCIe Gen4",
+                "ssd-samsung-990-pro-2tb-nvme-gen4", compCat, brands.get("Samsung"),
+                new BigDecimal("5490000"), new BigDecimal("4590000"), 35, "/images/products/component-ssd-ram.jpg",
+                "Tốc độ đọc 7.450 MB/s, ghi 6.900 MB/s cực nhanh cho Laptop & PC",
+                "Nâng cấp dung lượng và tốc độ khởi động Windows/Docker tức thì.",
+                List.of("ssd", "nvme", "samsung", "2tb"),
+                Map.of("storage", Map.of("capacityGb", 2048, "storageType", "SSD NVMe Gen4"),
+                        "useCases", List.of("GAMING", "OFFICE", "DATA_AI"))));
+
+        items.add(createTechProduct("CMP-COR-DDR5-03", "Kit RAM Corsair Vengeance RGB 32GB (2x16GB) DDR5 6000MHz",
+                "ram-corsair-vengeance-rgb-32gb-ddr5-6000", compCat, brands.get("Corsair"),
+                new BigDecimal("3890000"), new BigDecimal("3290000"), 28, "/images/products/component-ssd-ram.jpg",
+                "Hỗ trợ Intel XMP 3.0 & AMD EXPO, tản nhiệt nhôm kèm LED RGB",
+                "Đáp ứng đa nhiệm nặng, máy ảo và gaming mượt mà.",
+                List.of("ram", "ddr5", "corsair", "32gb"),
+                Map.of("ram", Map.of("capacityGb", 32, "ramType", "DDR5 6000MHz"),
+                        "useCases", List.of("GAMING", "DATA_AI", "CREATIVE_DESIGN"))));
+
+        items.add(createTechProduct("ACC-LOG-PRO-01", "Combo Bàn phím cơ & Chuột không dây Logitech Pro Wireless",
+                "combo-ban-phim-chuot-logitech-pro-wireless", accCat, brands.get("Logitech"),
+                new BigDecimal("4990000"), new BigDecimal("4190000"), 40, "/images/products/accessory-gear.jpg",
+                "Kết nối Lightspeed độ trễ 1ms, switch tactile êm ái, pin lên đến 70 giờ",
+                "Bộ gear không dây tối giản gọn góc làm việc và chiến game chuyên nghiệp.",
+                List.of("keyboard", "mouse", "logitech", "wireless"),
+                Map.of("useCases", List.of("OFFICE", "GAMING"))));
+
+        items.add(createTechProduct("ACC-COR-K70-02", "Bàn phím cơ Corsair K65 Plus Wireless 75% RGB",
+                "ban-phim-co-corsair-k65-plus-wireless", accCat, brands.get("Corsair"),
+                new BigDecimal("3690000"), new BigDecimal("3190000"), 25, "/images/products/accessory-gear.jpg",
+                "Layout 75% nhỏ gọn, hotswap switch MLX Red bôi trơn sẵn, đa kết nối Bluetooth/2.4GHz",
+                "Cảm giác gõ đầm chắc cho lập trình viên và game thủ.",
+                List.of("keyboard", "corsair", "wireless", "75%"),
+                Map.of("useCases", List.of("OFFICE", "GAMING"))));
+
+        int inserted = 0;
+        for (Product p : items) {
+            if (!productRepository.existsBySku(p.getSku()) && !productRepository.existsBySlug(p.getSlug())) {
+                productRepository.save(p);
+                inserted++;
+            }
+        }
+        if (inserted > 0) {
+            log.info("Đã chèn thêm {} sản phẩm PC, Màn hình, Linh kiện và Phụ kiện mẫu.", inserted);
+        }
+    }
+
+    private Product createTechProduct(String sku, String name, String slug,
+                                      Category category, Brand brand,
+                                      BigDecimal listPrice, BigDecimal salePrice,
+                                      int stockQty, String imagePath,
+                                      String shortDesc, String fullDesc,
+                                      List<String> tags, Map<String, Object> specs) {
+        Product p = new Product();
+        p.setSku(sku);
+        p.setName(name);
+        p.setSlug(slug);
+        p.setCategoryId(category.getId());
+        p.setCategorySlug(category.getSlug().toLowerCase());
+        p.setBrandId(brand.getId());
+        p.setBrandName(brand.getName());
+        p.setListPrice(listPrice);
+        p.setSalePrice(salePrice);
+        p.setCurrency("VND");
+        p.setInventory(new Inventory(stockQty, 0));
+        p.setStatus("ACTIVE");
+        p.setThumbnailUrl(imagePath);
+        p.setImages(List.of(imagePath));
+        p.setShortDescription(shortDesc);
+        p.setDescription(fullDesc);
+        p.setTags(tags);
+        p.setAttributes(specs);
+        p.setSoldCount(18 + Math.abs(sku.hashCode() % 120));
+        p.setRatingSummary(new RatingSummary(4.9, 15));
+        p.setIsSynthetic(true);
+        p.setDataOrigin("SYNTHETIC");
+        p.setCreatedAt(Instant.now());
+        p.setUpdatedAt(Instant.now());
+        p.recalculateInStock();
+        return p;
+    }
+
+    private void migrateExistingDummyImages() {
+        List<Product> allProducts = productRepository.findAll();
+        int updated = 0;
+        for (Product p : allProducts) {
+            boolean changed = false;
+            if (p.getThumbnailUrl() == null || p.getThumbnailUrl().contains("example.com")) {
+                String img = resolveLaptopImage(p.getCategorySlug(), p.getBrandName());
+                p.setThumbnailUrl(img);
+                p.setImages(List.of(img));
+                changed = true;
+            }
+            if ((p.getVariants() == null || p.getVariants().isEmpty()) &&
+                    ("laptop-gaming".equalsIgnoreCase(p.getCategorySlug())
+                            || "laptop-van-phong".equalsIgnoreCase(p.getCategorySlug())
+                            || "laptop".equalsIgnoreCase(p.getCategorySlug()))) {
+                p.setVariants(buildDefaultLaptopVariants(
+                        p.getSku(), p.getBrandName(),
+                        p.getListPrice(), p.getSalePrice(),
+                        p.getInventory() != null ? p.getInventory().getQuantity() : 10,
+                        p.getAttributes()
+                ));
+                changed = true;
+            }
+            if (p.getSoldCount() == null || p.getSoldCount() == 0) {
+                p.setSoldCount(15 + Math.abs((p.getSku() != null ? p.getSku() : p.getId()).hashCode() % 140));
+                changed = true;
+            }
+            if (changed) {
+                productRepository.save(p);
+                updated++;
+            }
+        }
+        if (updated > 0) {
+            log.info("Đã chuẩn hóa ảnh cục bộ & biến thể cho {} sản phẩm hiện có trong MongoDB.", updated);
+        }
     }
 
     private Map<String, Object> buildSpecs(

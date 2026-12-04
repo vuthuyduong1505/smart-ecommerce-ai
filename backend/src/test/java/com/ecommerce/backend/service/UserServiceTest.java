@@ -1,10 +1,12 @@
 package com.ecommerce.backend.service;
 
+import com.ecommerce.backend.dto.user.AddressRequest;
 import com.ecommerce.backend.dto.user.ChangePasswordRequest;
 import com.ecommerce.backend.dto.user.UpdateProfileRequest;
 import com.ecommerce.backend.dto.user.UserResponse;
 import com.ecommerce.backend.exception.BadRequestException;
 import com.ecommerce.backend.exception.ResourceNotFoundException;
+import com.ecommerce.backend.model.Address;
 import com.ecommerce.backend.model.User;
 import com.ecommerce.backend.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,6 +18,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -128,5 +131,39 @@ class UserServiceTest {
 
         assertThrows(BadRequestException.class, () -> userService.changePassword("user-123", request));
         verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Address CRUD: Thêm địa chỉ đầu tiên tự động làm mặc định, thêm địa chỉ thứ 2 mặc định sẽ bỏ mặc định cũ")
+    void testAddressCrud_defaultHandling() {
+        when(userRepository.findById("user-123")).thenReturn(Optional.of(sampleUser));
+        when(userRepository.save(any(User.class))).thenAnswer(i -> i.getArgument(0));
+
+        AddressRequest req1 = new AddressRequest();
+        req1.setReceiverName("Nguyen Van A");
+        req1.setPhoneNumber("0987654321");
+        req1.setStreet("10 Nguyen Trai");
+        req1.setProvince("Ha Noi");
+        req1.setIsDefault(false);
+
+        List<Address> list1 = userService.addAddress("user-123", req1);
+        assertEquals(1, list1.size());
+        assertTrue(list1.get(0).getIsDefault());
+
+        AddressRequest req2 = new AddressRequest();
+        req2.setReceiverName("Nguyen Van B");
+        req2.setPhoneNumber("0912345678");
+        req2.setStreet("20 Le Loi");
+        req2.setProvince("TP HCM");
+        req2.setIsDefault(true);
+
+        List<Address> list2 = userService.addAddress("user-123", req2);
+        assertEquals(2, list2.size());
+        assertFalse(list2.get(0).getIsDefault());
+        assertTrue(list2.get(1).getIsDefault());
+
+        List<Address> afterDelete = userService.deleteAddress("user-123", list2.get(1).getId());
+        assertEquals(1, afterDelete.size());
+        assertTrue(afterDelete.get(0).getIsDefault());
     }
 }

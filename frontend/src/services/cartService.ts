@@ -39,6 +39,11 @@ export const cartService = {
     return res.data.data;
   },
 
+  async removeCartItems(productIds: string[]): Promise<CartResponse> {
+    const res = await apiClient.delete<ApiResponse<CartResponse>>('/cart/items', { data: productIds });
+    return res.data.data;
+  },
+
   /**
    * Xóa toàn bộ giỏ hàng
    */

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ShoppingCart,
@@ -10,12 +10,22 @@ import {
   Truck,
   RotateCcw,
   Laptop,
+  Heart,
 } from 'lucide-react';
 import { useCart } from '../../contexts/CartContext';
+import { useWishlist } from '../../contexts/WishlistContext';
 
 export const CartPage: React.FC = () => {
   const navigate = useNavigate();
-  const { cart, loading, updateQuantity, removeItem, clearCart } = useCart();
+  const { cart, loading, updateQuantity, removeItem, removeItems, clearCart } = useCart();
+  const { toggleWishlist, isInWishlist } = useWishlist();
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (cart?.items) {
+      setSelectedIds(cart.items.map((i) => i.productId));
+    }
+  }, [cart?.items.length]);
 
   const formatPrice = (value?: number) => {
     if (value == null) return '0 ₫';
@@ -95,13 +105,72 @@ export const CartPage: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Items List (2 cols) */}
           <div className="lg:col-span-2 space-y-4">
+            {/* Select All & Bulk Actions Bar (VIVA style) */}
+            <div className="bg-white rounded-2xl px-4 py-3 border border-slate-200/80 shadow-xs flex items-center justify-between flex-wrap gap-3">
+              <label className="flex items-center gap-2.5 text-xs font-bold text-slate-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={cart.items.length > 0 && selectedIds.length === cart.items.length}
+                  onChange={() => {
+                    if (selectedIds.length === cart.items.length) setSelectedIds([]);
+                    else setSelectedIds(cart.items.map((i) => i.productId));
+                  }}
+                  className="w-4 h-4 accent-slate-900 rounded"
+                />
+                <span>Chọn tất cả ({selectedIds.length}/{cart.items.length})</span>
+              </label>
+
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={async () => {
+                    if (selectedIds.length === 0) return;
+                    for (const pid of selectedIds) {
+                      if (!isInWishlist(pid)) {
+                        await toggleWishlist(pid);
+                      }
+                    }
+                    await removeItems(selectedIds);
+                    setSelectedIds([]);
+                  }}
+                  disabled={selectedIds.length === 0 || loading}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                >
+                  <Heart className="w-3.5 h-3.5 text-rose-600" /> Chuyển sang Yêu thích
+                </button>
+                <button
+                  onClick={async () => {
+                    if (selectedIds.length === 0) return;
+                    if (!window.confirm('Xóa các sản phẩm đã chọn khỏi giỏ hàng?')) return;
+                    await removeItems(selectedIds);
+                    setSelectedIds([]);
+                  }}
+                  disabled={selectedIds.length === 0 || loading}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-rose-200 text-xs font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-40"
+                >
+                  <Trash2 className="w-3.5 h-3.5" /> Xóa đã chọn
+                </button>
+              </div>
+            </div>
+
             {cart.items.map((item) => (
               <div
                 key={item.productId}
                 className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-all hover:shadow-sm"
               >
                 {/* Product thumbnail + details */}
-                <div className="flex items-center gap-4 flex-1 min-w-0">
+                <div className="flex items-center gap-3.5 flex-1 min-w-0">
+                  <input
+                    type="checkbox"
+                    checked={selectedIds.includes(item.productId)}
+                    onChange={() =>
+                      setSelectedIds((prev) =>
+                        prev.includes(item.productId)
+                          ? prev.filter((id) => id !== item.productId)
+                          : [...prev, item.productId]
+                      )
+                    }
+                    className="w-4 h-4 accent-slate-900 rounded shrink-0"
+                  />
                   <div className="w-20 h-20 rounded-xl bg-slate-100 p-2 shrink-0 border border-slate-100 flex items-center justify-center overflow-hidden">
                     {item.thumbnailUrl ? (
                       <img
@@ -120,7 +189,10 @@ export const CartPage: React.FC = () => {
                     >
                       {item.productName}
                     </Link>
-                    <p className="text-xs text-slate-400 mt-0.5">SKU: {item.sku}</p>
+                    <p className="text-xs text-slate-400 mt-0.5">
+                      SKU: {item.variantSku || item.sku}
+                      {item.variantLabel ? ` · ${item.variantLabel}` : ''}
+                    </p>
                     <div className="flex items-center gap-2 mt-1.5">
                       <span className="text-sm font-extrabold text-rose-600">
                         {formatPrice(item.unitPrice)}
@@ -204,8 +276,16 @@ export const CartPage: React.FC = () => {
 
               <div className="space-y-3 text-sm">
                 <div className="flex justify-between text-slate-600">
-                  <span>Tạm tính ({cart.totalQuantity} món)</span>
-                  <span className="font-semibold text-slate-900">{formatPrice(cart.subtotal)}</span>
+                  <span>
+                    Tạm tính ({cart.items.filter((i) => selectedIds.includes(i.productId)).reduce((s, i) => s + i.quantity, 0)} món đã chọn)
+                  </span>
+                  <span className="font-semibold text-slate-900">
+                    {formatPrice(
+                      cart.items
+                        .filter((i) => selectedIds.includes(i.productId))
+                        .reduce((s, i) => s + i.totalPrice, 0)
+                    )}
+                  </span>
                 </div>
                 <div className="flex justify-between text-slate-600">
                   <span>Phí vận chuyển</span>
@@ -219,18 +299,22 @@ export const CartPage: React.FC = () => {
                 <div className="pt-3 border-t border-slate-100 flex justify-between items-baseline">
                   <span className="text-base font-bold text-slate-900">Tổng thanh toán</span>
                   <span className="text-xl font-black text-rose-600">
-                    {formatPrice(cart.subtotal)}
+                    {formatPrice(
+                      cart.items
+                        .filter((i) => selectedIds.includes(i.productId))
+                        .reduce((s, i) => s + i.totalPrice, 0)
+                    )}
                   </span>
                 </div>
               </div>
 
               <div className="mt-6 space-y-2">
                 <button
-                  onClick={() => navigate('/checkout')}
-                  disabled={loading}
-                  className="w-full flex items-center justify-center gap-2 py-3.5 px-4 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl shadow-md shadow-rose-600/20 transition-all text-sm group"
+                  onClick={() => navigate('/checkout', { state: { selectedProductIds: selectedIds } })}
+                  disabled={loading || selectedIds.length === 0}
+                  className="w-full flex items-center justify-center gap-2 py-3.5 px-4 bg-slate-900 hover:bg-rose-600 disabled:bg-slate-300 text-white font-bold rounded-xl shadow-md transition-all text-sm group"
                 >
-                  <span>Tiến hành đặt hàng</span>
+                  <span>Tiến hành đặt hàng ({selectedIds.length})</span>
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                 </button>
                 <Link

@@ -39,6 +39,13 @@ export const orderService = {
     return res.data.data;
   },
 
+  async trackOrder(orderCode: string): Promise<OrderResponse> {
+    const res = await apiClient.get<ApiResponse<OrderResponse>>('/orders/track', {
+      params: { orderCode },
+    });
+    return res.data.data;
+  },
+
   /**
    * Admin: Lấy danh sách đơn hàng toàn hệ thống
    */

@@ -9,6 +9,7 @@ import com.ecommerce.backend.exception.ResourceNotFoundException;
 import com.ecommerce.backend.model.Cart;
 import com.ecommerce.backend.model.CartItem;
 import com.ecommerce.backend.model.Product;
+import com.ecommerce.backend.model.ProductVariant;
 import com.ecommerce.backend.repository.CartRepository;
 import com.ecommerce.backend.repository.ProductRepository;
 import org.slf4j.Logger;
@@ -73,6 +74,10 @@ public class CartService {
 
         if (existingItemOpt.isPresent()) {
             CartItem existingItem = existingItemOpt.get();
+            if (req.getVariantSku() != null && !req.getVariantSku().isBlank()) {
+                existingItem.setVariantSku(req.getVariantSku().trim());
+                existingItem.setVariantLabel(req.getVariantLabel());
+            }
             int newQty = existingItem.getQuantity() + req.getQuantity();
             if (newQty > MAX_QUANTITY_PER_ITEM) {
                 throw new BadRequestException("Tổng số lượng cho sản phẩm này trong giỏ hàng không được vượt quá " + MAX_QUANTITY_PER_ITEM);
@@ -89,7 +94,12 @@ public class CartService {
             if (req.getQuantity() > available) {
                 throw new BadRequestException("Tồn kho hiện tại chỉ còn " + available + " sản phẩm.");
             }
-            cart.getItems().add(new CartItem(req.getProductId(), req.getQuantity()));
+            CartItem newItem = new CartItem(req.getProductId(), req.getQuantity());
+            if (req.getVariantSku() != null && !req.getVariantSku().isBlank()) {
+                newItem.setVariantSku(req.getVariantSku().trim());
+                newItem.setVariantLabel(req.getVariantLabel());
+            }
+            cart.getItems().add(newItem);
         }
 
         cart.setUpdatedAt(Instant.now());
@@ -146,6 +156,22 @@ public class CartService {
     }
 
     /**
+     * Xóa nhiều sản phẩm khỏi giỏ hàng
+     */
+    public CartResponse removeCartItems(String userId, List<String> productIds) {
+        if (productIds == null || productIds.isEmpty()) {
+            return getCart(userId);
+        }
+        Cart cart = getOrCreateCart(userId);
+        boolean removed = cart.getItems().removeIf(item -> productIds.contains(item.getProductId()));
+        if (removed) {
+            cart.setUpdatedAt(Instant.now());
+            cart = cartRepository.save(cart);
+        }
+        return enrichCart(cart);
+    }
+
+    /**
      * Xóa sạch toàn bộ giỏ hàng
      */
     public CartResponse clearCart(String userId) {
@@ -187,15 +213,32 @@ public class CartService {
             CartItemResponse itemResp = new CartItemResponse();
             itemResp.setProductId(product.getId());
             itemResp.setSku(product.getSku());
+            itemResp.setVariantSku(item.getVariantSku());
+            itemResp.setVariantLabel(item.getVariantLabel());
             itemResp.setProductName(product.getName());
             itemResp.setProductSlug(product.getSlug());
             itemResp.setThumbnailUrl(product.getThumbnailUrl());
-            itemResp.setUnitPrice(product.getSalePrice());
-            itemResp.setListPrice(product.getListPrice());
+
+            BigDecimal unitPrice = product.getSalePrice();
+            BigDecimal listPrice = product.getListPrice();
+            if (item.getVariantSku() != null && product.getVariants() != null) {
+                Optional<ProductVariant> variantOpt = product.getVariants().stream()
+                        .filter(v -> item.getVariantSku().equalsIgnoreCase(v.getSku()))
+                        .findFirst();
+                if (variantOpt.isPresent()) {
+                    ProductVariant v = variantOpt.get();
+                    if (v.getSalePrice() != null) unitPrice = v.getSalePrice();
+                    if (v.getListPrice() != null) listPrice = v.getListPrice();
+                    if (item.getVariantLabel() == null) itemResp.setVariantLabel(v.getLabel());
+                }
+            }
+
+            itemResp.setUnitPrice(unitPrice);
+            itemResp.setListPrice(listPrice);
             itemResp.setQuantity(item.getQuantity());
 
-            BigDecimal itemTotal = product.getSalePrice() != null
-                    ? product.getSalePrice().multiply(BigDecimal.valueOf(item.getQuantity()))
+            BigDecimal itemTotal = unitPrice != null
+                    ? unitPrice.multiply(BigDecimal.valueOf(item.getQuantity()))
                     : BigDecimal.ZERO;
             itemResp.setTotalPrice(itemTotal);
 
