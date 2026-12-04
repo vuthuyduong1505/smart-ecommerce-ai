@@ -106,6 +106,9 @@ public class SecurityConfig {
 
                         // 2. Quản trị viên (Admin endpoints)
                         .requestMatchers("/api/v1/admin/**").hasAuthority("ROLE_ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/products/**", "/api/v1/categories/**", "/api/v1/brands/**").hasAuthority("ROLE_ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/products/**", "/api/v1/categories/**", "/api/v1/brands/**").hasAuthority("ROLE_ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/products/**", "/api/v1/categories/**", "/api/v1/brands/**").hasAuthority("ROLE_ADMIN")
 
                         // 3. Người dùng xác thực (Authenticated endpoints)
                         .requestMatchers("/api/v1/users/me/**").authenticated()
