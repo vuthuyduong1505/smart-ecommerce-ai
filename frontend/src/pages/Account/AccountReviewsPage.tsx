@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+﻿import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Star,
@@ -142,7 +142,7 @@ export const AccountReviewsPage: React.FC = () => {
     switch (status) {
       case 'REJECTED':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-[#E6EFE3] text-[#0D3B2E] border border-emerald-200">
             <AlertCircle className="w-3.5 h-3.5" />
             Cần chỉnh sửa lại
           </span>
@@ -161,7 +161,7 @@ export const AccountReviewsPage: React.FC = () => {
         <div className="mb-6">
           <Link
             to="/account"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-rose-600 transition-colors mb-3 group"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-[#0D3B2E] transition-colors mb-3 group"
           >
             <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
             Quay lại thông tin tài khoản
@@ -169,7 +169,7 @@ export const AccountReviewsPage: React.FC = () => {
           <div className="flex items-center justify-between flex-wrap gap-4">
             <div>
               <h1 className="text-2xl font-black text-slate-900 flex items-center gap-2">
-                <MessageSquare className="w-6 h-6 text-rose-600" />
+                <MessageSquare className="w-6 h-6 text-[#0D3B2E]" />
                 Đánh giá của tôi
               </h1>
               <p className="text-xs sm:text-sm text-slate-500 mt-1">
@@ -194,7 +194,7 @@ export const AccountReviewsPage: React.FC = () => {
 
         {/* Section: Delivered items waiting for review */}
         {reviewableItems.filter((item) => !reviews.some((r) => r.productId === item.productId)).length > 0 && (
-          <div className="mb-8 p-6 bg-white rounded-3xl border border-rose-100 shadow-xs">
+          <div className="mb-8 p-6 bg-white rounded-3xl border border-emerald-200 shadow-xs">
             <div className="flex items-center gap-2 mb-4">
               <Star className="w-5 h-5 text-amber-500 fill-amber-500" />
               <h2 className="text-base font-bold text-slate-900">
@@ -226,7 +226,7 @@ export const AccountReviewsPage: React.FC = () => {
                       <div className="min-w-0">
                         <Link
                           to={`/products/${item.productSlug || item.productId}`}
-                          className="font-bold text-xs sm:text-sm text-slate-900 hover:text-rose-600 transition-colors line-clamp-1"
+                          className="font-bold text-xs sm:text-sm text-slate-900 hover:text-[#0D3B2E] transition-colors line-clamp-1"
                         >
                           {item.productName}
                         </Link>
@@ -235,7 +235,7 @@ export const AccountReviewsPage: React.FC = () => {
                     </div>
                     <Link
                       to={`/products/${item.productSlug || item.productId}#reviews`}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl bg-rose-600 hover:bg-rose-700 text-white shadow-xs shrink-0 transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl bg-[#0D3B2E] hover:bg-[#145341] text-white shadow-xs shrink-0 transition-colors"
                     >
                       <Star className="w-3.5 h-3.5 fill-white" />
                       Đánh giá
@@ -260,7 +260,7 @@ export const AccountReviewsPage: React.FC = () => {
             </p>
             <Link
               to="/account/orders"
-              className="mt-5 inline-flex items-center gap-2 text-xs font-bold px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white shadow-md shadow-rose-600/20 transition-all"
+              className="mt-5 inline-flex items-center gap-2 text-xs font-bold px-4 py-2.5 rounded-xl bg-[#0D3B2E] hover:bg-[#145341] text-white shadow-md shadow-rose-600/20 transition-all"
             >
               <ShoppingBag className="w-4 h-4" />
               Xem đơn hàng đã mua
@@ -289,10 +289,10 @@ export const AccountReviewsPage: React.FC = () => {
                     <div>
                       <Link
                         to={rev.productSlug ? `/products/${rev.productSlug}` : '#'}
-                        className="font-bold text-slate-900 text-sm hover:text-rose-600 transition-colors flex items-center gap-1 group"
+                        className="font-bold text-slate-900 text-sm hover:text-[#0D3B2E] transition-colors flex items-center gap-1 group"
                       >
                         <span>{rev.productName}</span>
-                        <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-rose-600 transition-colors" />
+                        <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#0D3B2E] transition-colors" />
                       </Link>
                       <div className="text-[11px] text-slate-400 mt-0.5 flex items-center gap-2">
                         {rev.orderCode && <span>Đơn hàng: #{rev.orderCode}</span>}
@@ -320,7 +320,7 @@ export const AccountReviewsPage: React.FC = () => {
                     <button
                       onClick={() => handleDelete(rev.id)}
                       title="Xóa đánh giá"
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                      className="p-1.5 rounded-lg text-slate-400 hover:text-[#0D3B2E] hover:bg-[#E6EFE3] transition-colors"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -350,8 +350,8 @@ export const AccountReviewsPage: React.FC = () => {
 
                   {/* Rejection notice if REJECTED */}
                   {rev.status === 'REJECTED' && rev.rejectionReason && (
-                    <div className="mt-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-2">
-                      <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" />
+                    <div className="mt-3 p-3 rounded-xl bg-[#E6EFE3] border border-emerald-200 text-rose-800 text-xs flex items-start gap-2">
+                      <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#0D3B2E]" />
                       <div>
                         <strong>Lý do từ chối:</strong> {rev.rejectionReason}
                         <div className="mt-1 text-slate-500 text-[11px]">
@@ -408,7 +408,7 @@ export const AccountReviewsPage: React.FC = () => {
               </p>
 
               {formError && (
-                <div className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2">
+                <div className="mb-4 p-3 rounded-xl bg-[#E6EFE3] border border-emerald-200 text-[#0D3B2E] text-xs flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{formError}</span>
                 </div>
@@ -449,7 +449,7 @@ export const AccountReviewsPage: React.FC = () => {
                     value={editTitle}
                     onChange={(e) => setEditTitle(e.target.value)}
                     maxLength={150}
-                    className="w-full text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500"
+                    className="w-full text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-[#0D3B2E]"
                     required
                   />
                 </div>
@@ -463,7 +463,7 @@ export const AccountReviewsPage: React.FC = () => {
                     value={editContent}
                     onChange={(e) => setEditContent(e.target.value)}
                     maxLength={2000}
-                    className="w-full text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500"
+                    className="w-full text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-[#0D3B2E]"
                     required
                   />
                   <div className="text-right text-[11px] text-slate-400 mt-1">
@@ -482,7 +482,7 @@ export const AccountReviewsPage: React.FC = () => {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="px-5 py-2.5 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 disabled:opacity-50 rounded-xl shadow-md shadow-rose-600/20 transition-all"
+                    className="px-5 py-2.5 text-xs font-bold text-white bg-[#0D3B2E] hover:bg-[#145341] disabled:opacity-50 rounded-xl shadow-md shadow-rose-600/20 transition-all"
                   >
                     {submitting ? 'Đang lưu...' : 'Lưu thay đổi'}
                   </button>

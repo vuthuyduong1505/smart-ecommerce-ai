@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+﻿import React, { useEffect, useState, useCallback } from 'react';
 import {
   Package,
   Search,
@@ -114,11 +114,11 @@ export const AdminOrdersPage: React.FC = () => {
         {/* Header */}
         <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-semibold uppercase tracking-wider mb-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E6EFE3] text-[#0D3B2E] text-xs font-semibold uppercase tracking-wider mb-2">
               <Shield className="w-3.5 h-3.5" /> Quản trị viên
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
-              <Package className="w-8 h-8 text-rose-600" /> Quản Lý Đơn Hàng
+              <Package className="w-8 h-8 text-[#0D3B2E]" /> Quản Lý Đơn Hàng
             </h1>
             <p className="text-sm text-slate-500 mt-1">
               Xem và kiểm soát trạng thái xử lý các đơn hàng laptop toàn hệ thống.
@@ -149,12 +149,12 @@ export const AdminOrdersPage: React.FC = () => {
         )}
 
         {actionError && (
-          <div className="mb-4 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm flex items-center justify-between">
+          <div className="mb-4 p-4 rounded-xl bg-[#E6EFE3] border border-emerald-200 text-rose-800 text-sm flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
+              <AlertCircle className="w-5 h-5 text-[#0D3B2E] shrink-0" />
               <span>{actionError}</span>
             </div>
-            <button onClick={() => setActionError(null)} className="text-rose-700 font-bold ml-4">
+            <button onClick={() => setActionError(null)} className="text-[#0D3B2E] font-bold ml-4">
               ✕
             </button>
           </div>
@@ -170,12 +170,12 @@ export const AdminOrdersPage: React.FC = () => {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Tìm theo mã đơn hàng hoặc tên khách hàng..."
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-hidden focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-hidden focus:ring-2 focus:ring-rose-500/20 focus:border-[#0D3B2E]"
               />
             </div>
             <button
               type="submit"
-              className="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-medium text-sm rounded-xl transition-colors shrink-0"
+              className="px-4 py-2.5 bg-[#0D3B2E] hover:bg-[#145341] text-white font-medium text-sm rounded-xl transition-colors shrink-0"
             >
               Tìm
             </button>
@@ -189,7 +189,7 @@ export const AdminOrdersPage: React.FC = () => {
                 setSelectedStatus(e.target.value);
                 setPage(0);
               }}
-              className="px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-hidden focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 bg-white"
+              className="px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-hidden focus:ring-2 focus:ring-rose-500/20 focus:border-[#0D3B2E] bg-white"
             >
               <option value="">Tất cả trạng thái</option>
               <option value="PENDING">Chờ xác nhận (PENDING)</option>
@@ -207,17 +207,17 @@ export const AdminOrdersPage: React.FC = () => {
         <div className="bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden">
           {loading ? (
             <div className="p-16 text-center">
-              <div className="inline-block w-8 h-8 border-3 border-rose-600 border-t-transparent rounded-full animate-spin mb-3" />
+              <div className="inline-block w-8 h-8 border-3 border-[#0D3B2E] border-t-transparent rounded-full animate-spin mb-3" />
               <p className="text-slate-500 text-sm">Đang tải danh sách đơn hàng...</p>
             </div>
           ) : error ? (
             <div className="p-12 text-center">
-              <AlertCircle className="w-10 h-10 text-rose-500 mx-auto mb-3" />
+              <AlertCircle className="w-10 h-10 text-[#0D3B2E] mx-auto mb-3" />
               <p className="text-slate-800 font-medium mb-1">Không thể tải dữ liệu</p>
               <p className="text-slate-500 text-sm mb-4">{error}</p>
               <button
                 onClick={() => fetchOrders()}
-                className="px-4 py-2 bg-rose-600 text-white rounded-xl text-sm font-medium hover:bg-rose-700"
+                className="px-4 py-2 bg-[#0D3B2E] text-white rounded-xl text-sm font-medium hover:bg-[#145341]"
               >
                 Thử lại
               </button>
@@ -266,7 +266,7 @@ export const AdminOrdersPage: React.FC = () => {
 
                         {/* Total */}
                         <td className="py-4 px-4">
-                          <p className="font-extrabold text-rose-600">{formatPrice(order.grandTotal)}</p>
+                          <p className="font-extrabold text-[#0D3B2E]">{formatPrice(order.grandTotal)}</p>
                           <span className="text-[11px] text-slate-400">{order.payment?.method || 'COD'}</span>
                         </td>
 
@@ -333,7 +333,7 @@ export const AdminOrdersPage: React.FC = () => {
                             <button
                               onClick={() => handleUpdateStatus(order.id, order.orderCode, 'CANCELLED')}
                               disabled={isUpdating}
-                              className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-600 hover:bg-rose-100 transition-colors"
+                              className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#E6EFE3] text-[#0D3B2E] hover:bg-[#DCE8D8] transition-colors"
                             >
                               Hủy đơn
                             </button>

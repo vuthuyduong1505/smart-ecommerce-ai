@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { Filter, RotateCcw } from 'lucide-react';
 import type { Category } from '../../types/category';
 import type { Brand } from '../../types/brand';
@@ -60,13 +60,13 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
       {/* Header */}
       <div className="flex items-center justify-between pb-4 border-b border-slate-100">
         <div className="flex items-center gap-2 font-bold text-slate-900 text-base">
-          <Filter className="w-5 h-5 text-rose-600" />
+          <Filter className="w-5 h-5 text-[#0D3B2E]" />
           <span>Bộ Lọc Sản Phẩm</span>
         </div>
         {hasActiveFilters && (
           <button
             onClick={onResetFilters}
-            className="text-xs text-rose-600 hover:text-rose-700 font-semibold inline-flex items-center gap-1 hover:underline cursor-pointer"
+            className="text-xs text-[#0D3B2E] hover:text-[#0D3B2E] font-semibold inline-flex items-center gap-1 hover:underline cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Xóa lọc</span>
@@ -84,7 +84,7 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
             onClick={() => onSelectCategory('')}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
               !selectedCategory
-                ? 'bg-rose-600 text-white font-semibold shadow-xs'
+                ? 'bg-[#0D3B2E] text-white font-semibold shadow-xs'
                 : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
             }`}
           >
@@ -96,7 +96,7 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
               onClick={() => onSelectCategory(cat.slug)}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                 selectedCategory.toLowerCase() === cat.slug.toLowerCase()
-                  ? 'bg-rose-600 text-white font-semibold shadow-xs'
+                  ? 'bg-[#0D3B2E] text-white font-semibold shadow-xs'
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
               }`}
             >
@@ -116,7 +116,7 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
             onClick={() => onSelectBrand('')}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
               !selectedBrand
-                ? 'bg-rose-600 text-white font-semibold shadow-xs'
+                ? 'bg-[#0D3B2E] text-white font-semibold shadow-xs'
                 : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
             }`}
           >
@@ -128,7 +128,7 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
               onClick={() => onSelectBrand(brand.name)}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                 selectedBrand.toLowerCase() === brand.name.toLowerCase()
-                  ? 'bg-rose-600 text-white font-semibold shadow-xs'
+                  ? 'bg-[#0D3B2E] text-white font-semibold shadow-xs'
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
               }`}
             >
@@ -156,9 +156,9 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
                   name="priceRange"
                   checked={isChecked}
                   onChange={() => onSelectPriceRange(range.key)}
-                  className="w-4 h-4 text-rose-600 border-slate-300 focus:ring-rose-500"
+                  className="w-4 h-4 text-[#0D3B2E] border-slate-300 focus:ring-rose-500"
                 />
-                <span className={isChecked ? 'font-semibold text-rose-600' : ''}>
+                <span className={isChecked ? 'font-semibold text-[#0D3B2E]' : ''}>
                   {range.label}
                 </span>
               </label>
@@ -185,9 +185,9 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
                   name="useCase"
                   checked={isChecked}
                   onChange={() => onSelectUseCase(uc.key === 'ALL' ? '' : uc.key)}
-                  className="w-4 h-4 text-rose-600 border-slate-300 focus:ring-rose-500"
+                  className="w-4 h-4 text-[#0D3B2E] border-slate-300 focus:ring-rose-500"
                 />
-                <span className={isChecked ? 'font-semibold text-rose-600' : ''}>
+                <span className={isChecked ? 'font-semibold text-[#0D3B2E]' : ''}>
                   {uc.label}
                 </span>
               </label>
@@ -204,7 +204,7 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
             type="checkbox"
             checked={onlyInStock}
             onChange={(e) => onToggleInStock(e.target.checked)}
-            className="w-4 h-4 text-rose-600 rounded-sm border-slate-300 focus:ring-rose-500"
+            className="w-4 h-4 text-[#0D3B2E] rounded-sm border-slate-300 focus:ring-rose-500"
           />
         </label>
       </div>

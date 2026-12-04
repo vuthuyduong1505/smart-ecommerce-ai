@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { Laptop } from 'lucide-react';
 
 interface ProductThumbnailProps {
@@ -36,7 +36,7 @@ export const ProductThumbnail: React.FC<ProductThumbnailProps> = ({
             {/* Screen */}
             <div className={`${isDetail ? 'w-36 h-24' : 'w-24 h-16'} rounded-t-lg bg-gradient-to-b from-slate-800 to-slate-900 border-2 border-slate-700 flex items-center justify-center p-2 shadow-md relative`}>
               {/* Screen Content */}
-              <div className="w-full h-full bg-slate-950 rounded flex flex-col items-center justify-center text-rose-500/80">
+              <div className="w-full h-full bg-slate-950 rounded flex flex-col items-center justify-center text-[#0D3B2E]/80">
                 <Laptop className={`${isDetail ? 'w-8 h-8' : 'w-5 h-5'} opacity-75`} />
                 {brandName && (
                   <span className="text-[9px] font-black tracking-widest uppercase text-slate-400 mt-1">

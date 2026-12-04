@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import {
   Laptop,
   Gamepad2,
@@ -28,7 +28,7 @@ export const getCategoryVisualConfig = (slug: string): CategoryVisualConfig => {
     return {
       icon: <Gamepad2 className="w-6 h-6" />,
       gradientBg: 'from-red-500/10 via-rose-500/10 to-orange-500/5',
-      iconColor: 'text-rose-600',
+      iconColor: 'text-[#0D3B2E]',
       hoverBorder: 'hover:border-rose-400 hover:shadow-rose-100',
       tagline: 'Cấu hình khủng • Đồ họa',
     };

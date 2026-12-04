@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -28,7 +28,7 @@ import type { Product } from '../../types/product';
 import type { Brand } from '../../types/brand';
 
 const TECH_CATEGORY_STRIP = [
-  { label: 'Laptop Gaming', slug: 'laptop-gaming', icon: Gamepad2, bg: 'bg-rose-50 text-rose-600' },
+  { label: 'Laptop Gaming', slug: 'laptop-gaming', icon: Gamepad2, bg: 'bg-[#E6EFE3] text-[#0D3B2E]' },
   { label: 'Văn Phòng', slug: 'laptop-van-phong', icon: Briefcase, bg: 'bg-sky-50 text-sky-600' },
   { label: 'PC Workstation', slug: 'pc', icon: Cpu, bg: 'bg-indigo-50 text-indigo-600' },
   { label: 'Màn Hình 4K', slug: 'monitor', icon: Monitor, bg: 'bg-emerald-50 text-emerald-600' },
@@ -72,7 +72,7 @@ export const HomePage: React.FC = () => {
     try {
       const [featuredRes, newestRes, brandsRes] = await Promise.all([
         productService.getProducts({ size: 8, sortBy: 'soldCount', sortDirection: 'DESC' }),
-        productService.getProducts({ size: 4, sortBy: 'createdAt', sortDirection: 'DESC' }),
+        productService.getProducts({ size: 5, sortBy: 'createdAt', sortDirection: 'DESC' }),
         brandService.getActiveBrands(),
       ]);
 
@@ -118,7 +118,7 @@ export const HomePage: React.FC = () => {
                 <div className={`w-14 h-14 rounded-full ${item.bg} flex items-center justify-center group-hover:scale-110 transition-transform shadow-2xs`}>
                   <Icon className="w-6 h-6" />
                 </div>
-                <span className="mt-2.5 text-xs font-bold text-slate-700 group-hover:text-rose-600 transition-colors line-clamp-1">
+                <span className="mt-2.5 text-xs font-bold text-slate-700 group-hover:text-[#0D3B2E] transition-colors line-clamp-1">
                   {item.label}
                 </span>
               </Link>
@@ -145,15 +145,15 @@ export const HomePage: React.FC = () => {
               </div>
               <Link
                 to="/products"
-                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-rose-600 hover:text-rose-700"
+                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#0D3B2E] hover:text-[#0D3B2E]"
               >
                 <span>Xem tất cả</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {featuredProducts.map((product) => (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+              {featuredProducts.slice(0, 5).map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
             </div>
@@ -163,14 +163,14 @@ export const HomePage: React.FC = () => {
           <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
             <Link
               to="/products?useCase=GAMING"
-              className="group rounded-2xl bg-gradient-to-br from-rose-50 to-orange-50 border border-rose-100 p-6 flex items-center justify-between hover:shadow-md transition-all"
+              className="group rounded-2xl bg-gradient-to-br from-rose-50 to-orange-50 border border-emerald-200 p-6 flex items-center justify-between hover:shadow-md transition-all"
             >
               <div className="space-y-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-rose-600">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#0D3B2E]">
                   Hiệu năng tối đa
                 </span>
                 <h3 className="text-lg font-black text-slate-900">Gaming & RTX Series</h3>
-                <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-800 group-hover:text-rose-600">
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-800 group-hover:text-[#0D3B2E]">
                   Khám phá ngay <ArrowRight className="w-3.5 h-3.5" />
                 </span>
               </div>
@@ -186,7 +186,7 @@ export const HomePage: React.FC = () => {
                   Lập trình & AI
                 </span>
                 <h3 className="text-lg font-black text-slate-900">Workstation & PC</h3>
-                <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-800 group-hover:text-rose-600">
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-800 group-hover:text-[#0D3B2E]">
                   Khám phá ngay <ArrowRight className="w-3.5 h-3.5" />
                 </span>
               </div>
@@ -202,7 +202,7 @@ export const HomePage: React.FC = () => {
                   Góc làm việc chuẩn
                 </span>
                 <h3 className="text-lg font-black text-slate-900">Màn Hình 4K & Gear</h3>
-                <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-800 group-hover:text-rose-600">
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-800 group-hover:text-[#0D3B2E]">
                   Khám phá ngay <ArrowRight className="w-3.5 h-3.5" />
                 </span>
               </div>
@@ -224,13 +224,13 @@ export const HomePage: React.FC = () => {
                 </div>
                 <Link
                   to="/products?sortBy=createdAt&sortDirection=DESC"
-                  className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-rose-600 hover:text-rose-700"
+                  className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#0D3B2E] hover:text-[#0D3B2E]"
                 >
                   <span>Xem thêm</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
                 {newArrivals.map((product) => (
                   <ProductCard key={product.id} product={product} />
                 ))}
@@ -243,7 +243,7 @@ export const HomePage: React.FC = () => {
             <section className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-2xs">
               <div className="flex items-center justify-between mb-5">
                 <h2 className="text-lg sm:text-xl font-black text-slate-900">Thương Hiệu Chính Hãng</h2>
-                <Link to="/products" className="text-xs font-bold text-rose-600 hover:underline">
+                <Link to="/products" className="text-xs font-bold text-[#0D3B2E] hover:underline">
                   Tất cả hãng →
                 </Link>
               </div>
@@ -268,7 +268,7 @@ export const HomePage: React.FC = () => {
                 Khách Hàng Tin Tưởng SMARTLAP
               </h2>
               <div className="flex items-center gap-2 text-xs font-bold text-slate-700 bg-white px-3.5 py-2 rounded-xl border border-slate-200">
-                <span className="text-rose-600">4.9/5</span>
+                <span className="text-[#0D3B2E]">4.9/5</span>
                 <div className="flex text-amber-400">
                   {[...Array(5)].map((_, i) => (
                     <Star key={i} className="w-3.5 h-3.5 fill-amber-400" />
@@ -301,10 +301,10 @@ export const HomePage: React.FC = () => {
             </div>
           </section>
 
-          {/* 8. Newsletter Banner (VIVA style) */}
-          <section className="rounded-3xl bg-slate-900 text-white p-8 sm:p-10 flex flex-col lg:flex-row items-center justify-between gap-6 shadow-lg">
+          {/* 8. Newsletter Banner (VIVA #0D3B2E style) */}
+          <section className="rounded-3xl bg-[#0D3B2E] text-white p-8 sm:p-10 flex flex-col lg:flex-row items-center justify-between gap-6 shadow-lg">
             <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-white/10 flex items-center justify-center text-rose-400 shrink-0">
+              <div className="w-14 h-14 rounded-2xl bg-white/10 flex items-center justify-center text-[#DCE8D8] shrink-0">
                 <Mail className="w-7 h-7" />
               </div>
               <div>
@@ -326,7 +326,7 @@ export const HomePage: React.FC = () => {
               />
               <button
                 type="submit"
-                className="px-6 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold transition-colors shrink-0"
+                className="px-6 py-3 rounded-xl bg-[#DCE8D8] hover:bg-white text-[#0D3B2E] text-sm font-bold transition-colors shrink-0"
               >
                 {subscribed ? 'Đã đăng ký!' : 'Đăng ký'}
               </button>
@@ -336,28 +336,28 @@ export const HomePage: React.FC = () => {
           {/* 9. 4 Service Guarantees Strip */}
           <section className="grid grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
             <div className="bg-white rounded-2xl border border-slate-200/80 p-4 flex items-center gap-3">
-              <Truck className="w-6 h-6 text-rose-600 shrink-0" />
+              <Truck className="w-6 h-6 text-[#0D3B2E] shrink-0" />
               <div>
                 <p className="text-xs font-bold text-slate-900">Miễn phí giao hàng</p>
                 <p className="text-[11px] text-slate-500">Áp dụng toàn quốc</p>
               </div>
             </div>
             <div className="bg-white rounded-2xl border border-slate-200/80 p-4 flex items-center gap-3">
-              <RotateCcw className="w-6 h-6 text-rose-600 shrink-0" />
+              <RotateCcw className="w-6 h-6 text-[#0D3B2E] shrink-0" />
               <div>
                 <p className="text-xs font-bold text-slate-900">Đổi trả 30 ngày</p>
                 <p className="text-[11px] text-slate-500">Lỗi 1 đổi 1 phần cứng</p>
               </div>
             </div>
             <div className="bg-white rounded-2xl border border-slate-200/80 p-4 flex items-center gap-3">
-              <ShieldCheck className="w-6 h-6 text-rose-600 shrink-0" />
+              <ShieldCheck className="w-6 h-6 text-[#0D3B2E] shrink-0" />
               <div>
                 <p className="text-xs font-bold text-slate-900">Thanh toán an toàn</p>
                 <p className="text-[11px] text-slate-500">COD kiểm hàng khi nhận</p>
               </div>
             </div>
             <div className="bg-white rounded-2xl border border-slate-200/80 p-4 flex items-center gap-3">
-              <Headphones className="w-6 h-6 text-rose-600 shrink-0" />
+              <Headphones className="w-6 h-6 text-[#0D3B2E] shrink-0" />
               <div>
                 <p className="text-xs font-bold text-slate-900">Hỗ trợ kỹ thuật 24/7</p>
                 <p className="text-[11px] text-slate-500">Tư vấn cấu hình tận tâm</p>

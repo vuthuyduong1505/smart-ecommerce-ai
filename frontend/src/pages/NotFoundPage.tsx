@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { Link } from 'react-router-dom';
 import { Home, Search } from 'lucide-react';
 
@@ -6,7 +6,7 @@ export const NotFoundPage: React.FC = () => {
   return (
     <div className="min-h-[60vh] flex items-center justify-center px-4 py-16 bg-slate-50/50">
       <div className="text-center max-w-lg mx-auto">
-        <div className="text-8xl font-black text-rose-600/20 mb-2 select-none tracking-widest font-mono">
+        <div className="text-8xl font-black text-[#0D3B2E]/20 mb-2 select-none tracking-widest font-mono">
           404
         </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3">
@@ -19,7 +19,7 @@ export const NotFoundPage: React.FC = () => {
         <div className="flex flex-col sm:flex-row justify-center gap-3">
           <Link
             to="/"
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-rose-600 hover:bg-rose-700 text-white font-semibold rounded-xl transition-all shadow-md shadow-rose-600/20"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#0D3B2E] hover:bg-[#145341] text-white font-semibold rounded-xl transition-all shadow-md shadow-rose-600/20"
           >
             <Home className="w-4 h-4" /> Về Trang Chủ
           </Link>

@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -62,8 +62,8 @@ export const AccountLayout: React.FC = () => {
                 to={item.path}
                 className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
                   active
-                    ? 'bg-slate-900 text-white shadow-xs'
-                    : 'text-slate-700 hover:bg-slate-50 hover:text-rose-600'
+                    ? 'bg-[#E6EFE3] text-[#0D3B2E] shadow-2xs'
+                    : 'text-slate-700 hover:bg-slate-50 hover:text-[#0D3B2E]'
                 }`}
               >
                 <span className="flex items-center gap-2.5">
@@ -71,7 +71,7 @@ export const AccountLayout: React.FC = () => {
                   <span>{item.label}</span>
                 </span>
                 {item.badge ? (
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${active ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${active ? 'bg-[#0D3B2E] text-white' : 'bg-slate-100 text-slate-700'}`}>
                     {item.badge}
                   </span>
                 ) : null}
@@ -83,7 +83,7 @@ export const AccountLayout: React.FC = () => {
         <div className="pt-3 border-t border-slate-100">
           <button
             onClick={handleLogout}
-            className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors"
+            className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-[#0D3B2E] hover:bg-[#E6EFE3] transition-colors"
           >
             <LogOut className="w-4 h-4" />
             <span>Đăng xuất</span>

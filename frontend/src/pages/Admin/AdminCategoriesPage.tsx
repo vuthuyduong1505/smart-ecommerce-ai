@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+﻿import React, { useEffect, useState, useCallback } from 'react';
 import { Plus, Trash2, FolderTree } from 'lucide-react';
 import { categoryService } from '../../services/categoryService';
 import { adminService } from '../../services/adminService';
@@ -57,7 +57,7 @@ export const AdminCategoriesPage: React.FC = () => {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-black text-slate-900 flex items-center gap-2">
-          <FolderTree className="w-6 h-6 text-rose-600" /> Quản Lý Danh Mục
+          <FolderTree className="w-6 h-6 text-[#0D3B2E]" /> Quản Lý Danh Mục
         </h1>
       </div>
 
@@ -74,7 +74,7 @@ export const AdminCategoriesPage: React.FC = () => {
           <label className="text-xs font-bold text-slate-700 block mb-1">Mô tả</label>
           <input value={description} onChange={(e) => setDescription(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
         </div>
-        <button type="submit" disabled={saving} className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-rose-600 text-white text-xs font-bold">
+        <button type="submit" disabled={saving} className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-[#0D3B2E] text-white text-xs font-bold">
           <Plus className="w-4 h-4" /> Thêm danh mục
         </button>
       </form>
@@ -97,7 +97,7 @@ export const AdminCategoriesPage: React.FC = () => {
                   <td className="py-3 px-4 font-mono text-slate-500">{c.slug}</td>
                   <td className="py-3 px-4 text-slate-600">{c.description}</td>
                   <td className="py-3 px-4 text-right">
-                    <button onClick={() => handleDelete(c)} className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50">
+                    <button onClick={() => handleDelete(c)} className="p-1.5 rounded-lg text-[#0D3B2E] hover:bg-[#E6EFE3]">
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </td>

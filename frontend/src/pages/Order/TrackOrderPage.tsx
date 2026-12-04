@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { Search, Truck, Package, CheckCircle2, Clock, XCircle } from 'lucide-react';
 import { orderService } from '../../services/orderService';
 import type { OrderResponse } from '../../types/order';
@@ -41,7 +41,7 @@ export const TrackOrderPage: React.FC = () => {
     <div className="max-w-3xl mx-auto py-8 space-y-8">
       <div className="text-center space-y-2">
         <div className="w-14 h-14 rounded-2xl bg-slate-900 text-white flex items-center justify-center mx-auto mb-3">
-          <Truck className="w-7 h-7 text-rose-500" />
+          <Truck className="w-7 h-7 text-[#0D3B2E]" />
         </div>
         <h1 className="text-2xl sm:text-3xl font-black text-slate-900">Tra Cứu Hành Trình Đơn Hàng</h1>
         <p className="text-xs sm:text-sm text-slate-500">
@@ -63,14 +63,14 @@ export const TrackOrderPage: React.FC = () => {
         <button
           type="submit"
           disabled={loading}
-          className="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-rose-600 text-white text-xs sm:text-sm font-bold transition-colors"
+          className="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-[#0D3B2E] text-white text-xs sm:text-sm font-bold transition-colors"
         >
           {loading ? 'Đang tìm...' : 'Tra cứu'}
         </button>
       </form>
 
       {error && (
-        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm text-center font-medium">
+        <div className="p-4 rounded-2xl bg-[#E6EFE3] border border-emerald-200 text-[#0D3B2E] text-xs sm:text-sm text-center font-medium">
           {error}
         </div>
       )}
@@ -84,12 +84,12 @@ export const TrackOrderPage: React.FC = () => {
             </div>
             <div className="text-right">
               <p className="text-xs text-slate-400">Tổng thanh toán (COD)</p>
-              <p className="text-lg font-black text-rose-600 tabular-nums">{formatCurrency(order.grandTotal)}</p>
+              <p className="text-lg font-black text-[#0D3B2E] tabular-nums">{formatCurrency(order.grandTotal)}</p>
             </div>
           </div>
 
           {isCancelled ? (
-            <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 flex items-center gap-3 text-xs font-bold">
+            <div className="p-4 rounded-2xl bg-[#E6EFE3] border border-emerald-200 text-[#0D3B2E] flex items-center gap-3 text-xs font-bold">
               <XCircle className="w-5 h-5 shrink-0" />
               <span>Đơn hàng này đã bị hủy hoặc hết hạn ({order.orderStatus}).</span>
             </div>
@@ -119,7 +119,7 @@ export const TrackOrderPage: React.FC = () => {
 
           <div className="pt-4 border-t border-slate-100 space-y-2">
             <h3 className="text-xs font-bold text-slate-700 uppercase flex items-center gap-1.5">
-              <Package className="w-4 h-4 text-rose-600" /> Sản phẩm trong đơn
+              <Package className="w-4 h-4 text-[#0D3B2E]" /> Sản phẩm trong đơn
             </h3>
             {order.items.map((it, i) => (
               <div key={i} className="flex items-center justify-between text-xs py-1.5">

@@ -1,20 +1,20 @@
-import React from 'react';
+﻿import React from 'react';
 import { Laptop, Heart } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export const Footer: React.FC = () => {
   return (
-    <footer className="bg-slate-900 text-slate-300 mt-16 border-t border-slate-800">
+    <footer className="bg-[#0D3B2E] text-emerald-100/80 mt-16 border-t border-emerald-950">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Brand info */}
           <div className="md:col-span-1 space-y-3">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-lg bg-rose-600 flex items-center justify-center text-white font-bold">
+              <div className="w-9 h-9 rounded-lg bg-[#0D3B2E] flex items-center justify-center text-white font-bold">
                 <Laptop className="w-5 h-5" />
               </div>
               <span className="text-lg font-black tracking-tight text-white">
-                SMART<span className="text-rose-500">LAP</span>
+                SMART<span className="text-emerald-400">LAP</span>
               </span>
             </div>
             <p className="text-xs text-slate-400 leading-relaxed">
@@ -64,7 +64,7 @@ export const Footer: React.FC = () => {
           <p>© 2026 SMARTLAP Tech Store. Bảo lưu mọi quyền.</p>
           <div className="flex items-center gap-1 text-slate-500">
             <span>Xây dựng bằng</span>
-            <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" />
+            <Heart className="w-3.5 h-3.5 text-emerald-400 fill-rose-500" />
             <span>React + TypeScript + Spring Boot + MongoDB</span>
           </div>
         </div>

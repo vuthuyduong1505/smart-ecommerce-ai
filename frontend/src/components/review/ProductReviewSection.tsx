@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+﻿import React, { useState, useEffect, useCallback } from 'react';
 import {
   Star,
   CheckCircle,
@@ -216,7 +216,7 @@ export const ProductReviewSection: React.FC<Props> = ({ productId, productName }
       <div className="flex items-center justify-between pb-6 mb-6 border-b border-slate-100 flex-wrap gap-4">
         <div>
           <h2 className="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2">
-            <MessageSquare className="w-6 h-6 text-rose-600" />
+            <MessageSquare className="w-6 h-6 text-[#0D3B2E]" />
             Đánh giá sản phẩm
           </h2>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
@@ -237,7 +237,7 @@ export const ProductReviewSection: React.FC<Props> = ({ productId, productName }
           ) : eligibility?.canReview ? (
             <button
               onClick={handleOpenCreateModal}
-              className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white shadow-md shadow-rose-600/20 transition-all"
+              className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl bg-[#0D3B2E] hover:bg-[#145341] text-white shadow-md shadow-rose-600/20 transition-all"
             >
               <Star className="w-4 h-4 fill-white" />
               Viết đánh giá của bạn
@@ -245,7 +245,7 @@ export const ProductReviewSection: React.FC<Props> = ({ productId, productName }
           ) : eligibility?.existingReview ? (
             <div className="flex items-center gap-2">
               {eligibility.existingReview.status === 'REJECTED' && (
-                <span className="text-xs px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-medium">
+                <span className="text-xs px-3 py-1.5 rounded-lg bg-[#E6EFE3] text-[#0D3B2E] border border-emerald-200 font-medium">
                   Đánh giá cần chỉnh sửa lại
                 </span>
               )}
@@ -253,7 +253,7 @@ export const ProductReviewSection: React.FC<Props> = ({ productId, productName }
                 onClick={() => handleOpenEditModal(eligibility.existingReview!)}
                 className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors"
               >
-                <Edit2 className="w-3.5 h-3.5 text-rose-600" />
+                <Edit2 className="w-3.5 h-3.5 text-[#0D3B2E]" />
                 Chỉnh sửa đánh giá của bạn
               </button>
             </div>
@@ -322,7 +322,7 @@ export const ProductReviewSection: React.FC<Props> = ({ productId, productName }
                   setCurrentPage(0);
                 }}
                 className={`flex items-center gap-3 text-xs cursor-pointer px-2 py-1 rounded-lg transition-colors ${
-                  isSelected ? 'bg-rose-50 border border-rose-200' : 'hover:bg-slate-100/80'
+                  isSelected ? 'bg-[#E6EFE3] border border-emerald-200' : 'hover:bg-slate-100/80'
                 }`}
               >
                 <div className="flex items-center gap-1 w-12 font-semibold text-slate-700 shrink-0">
@@ -357,7 +357,7 @@ export const ProductReviewSection: React.FC<Props> = ({ productId, productName }
             }}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
               selectedRating === undefined
-                ? 'bg-rose-600 text-white font-bold'
+                ? 'bg-[#0D3B2E] text-white font-bold'
                 : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
             }`}
           >
@@ -372,7 +372,7 @@ export const ProductReviewSection: React.FC<Props> = ({ productId, productName }
               }}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1 transition-all ${
                 selectedRating === st
-                  ? 'bg-rose-600 text-white font-bold'
+                  ? 'bg-[#0D3B2E] text-white font-bold'
                   : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
               }`}
             >
@@ -427,7 +427,7 @@ export const ProductReviewSection: React.FC<Props> = ({ productId, productName }
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-rose-100 text-rose-700 font-bold flex items-center justify-center text-sm uppercase">
+                    <div className="w-10 h-10 rounded-full bg-[#DCE8D8] text-[#0D3B2E] font-bold flex items-center justify-center text-sm uppercase">
                       {rev.userFullName ? rev.userFullName.charAt(0) : 'U'}
                     </div>
                     <div>
@@ -465,7 +465,7 @@ export const ProductReviewSection: React.FC<Props> = ({ productId, productName }
                       <button
                         onClick={() => handleDeleteReview(rev.id)}
                         title="Xóa đánh giá"
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-[#0D3B2E] hover:bg-[#E6EFE3] transition-colors"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -552,7 +552,7 @@ export const ProductReviewSection: React.FC<Props> = ({ productId, productName }
             </p>
 
             {formError && (
-              <div className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2">
+              <div className="mb-4 p-3 rounded-xl bg-[#E6EFE3] border border-emerald-200 text-[#0D3B2E] text-xs flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{formError}</span>
               </div>
@@ -604,7 +604,7 @@ export const ProductReviewSection: React.FC<Props> = ({ productId, productName }
                   onChange={(e) => setModalTitle(e.target.value)}
                   placeholder="VD: Máy chạy mượt mà, màn hình rất đẹp"
                   maxLength={150}
-                  className="w-full text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500"
+                  className="w-full text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-[#0D3B2E]"
                   required
                 />
               </div>
@@ -620,7 +620,7 @@ export const ProductReviewSection: React.FC<Props> = ({ productId, productName }
                   onChange={(e) => setModalContent(e.target.value)}
                   placeholder="Hãy chia sẻ cảm nhận về hiệu năng, thiết kế, thời lượng pin..."
                   maxLength={2000}
-                  className="w-full text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500"
+                  className="w-full text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-[#0D3B2E]"
                   required
                 />
                 <div className="text-right text-[11px] text-slate-400 mt-1">
@@ -639,7 +639,7 @@ export const ProductReviewSection: React.FC<Props> = ({ productId, productName }
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2.5 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 disabled:opacity-50 rounded-xl shadow-md shadow-rose-600/20 transition-all"
+                  className="px-5 py-2.5 text-xs font-bold text-white bg-[#0D3B2E] hover:bg-[#145341] disabled:opacity-50 rounded-xl shadow-md shadow-rose-600/20 transition-all"
                 >
                   {submitting ? 'Đang gửi...' : isEditing ? 'Cập nhật đánh giá' : 'Gửi đánh giá'}
                 </button>

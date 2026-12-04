@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   User as UserIcon,
@@ -137,7 +137,7 @@ export const AccountPage: React.FC = () => {
 
         <button
           onClick={handleLogout}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold transition-colors w-fit cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-emerald-200 text-[#0D3B2E] hover:bg-[#E6EFE3] text-xs font-bold transition-colors w-fit cursor-pointer"
         >
           <LogOut className="w-4 h-4" />
           <span>Đăng xuất</span>
@@ -164,7 +164,7 @@ export const AccountPage: React.FC = () => {
                 className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold ${
                   currentUser.role === 'ROLE_ADMIN'
                     ? 'bg-purple-50 text-purple-700 border border-purple-200'
-                    : 'bg-rose-50 text-rose-700 border border-rose-200'
+                    : 'bg-[#E6EFE3] text-[#0D3B2E] border border-emerald-200'
                 }`}
               >
                 <Shield className="w-3.5 h-3.5" />
@@ -210,7 +210,7 @@ export const AccountPage: React.FC = () => {
               onClick={() => setActiveTab('profile')}
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all text-left cursor-pointer ${
                 activeTab === 'profile'
-                  ? 'bg-rose-600 text-white shadow-xs'
+                  ? 'bg-[#0D3B2E] text-white shadow-xs'
                   : 'text-slate-700 hover:bg-slate-50'
               }`}
             >
@@ -222,7 +222,7 @@ export const AccountPage: React.FC = () => {
               onClick={() => setActiveTab('password')}
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all text-left cursor-pointer ${
                 activeTab === 'password'
-                  ? 'bg-rose-600 text-white shadow-xs'
+                  ? 'bg-[#0D3B2E] text-white shadow-xs'
                   : 'text-slate-700 hover:bg-slate-50'
               }`}
             >
@@ -251,7 +251,7 @@ export const AccountPage: React.FC = () => {
               )}
 
               {profileError && (
-                <div className="mb-6 p-3.5 rounded-xl bg-rose-50 border border-rose-200 flex items-start gap-3 text-rose-700 text-xs">
+                <div className="mb-6 p-3.5 rounded-xl bg-[#E6EFE3] border border-emerald-200 flex items-start gap-3 text-[#0D3B2E] text-xs">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span className="font-medium leading-relaxed">{profileError}</span>
                 </div>
@@ -284,7 +284,7 @@ export const AccountPage: React.FC = () => {
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="Nguyễn Văn A"
-                      className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:border-rose-500 focus:ring-2 focus:ring-rose-100 transition-all outline-hidden"
+                      className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:border-[#0D3B2E] focus:ring-2 focus:ring-emerald-100 transition-all outline-hidden"
                     />
                     <UserIcon className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   </div>
@@ -300,7 +300,7 @@ export const AccountPage: React.FC = () => {
                       value={phoneNumber}
                       onChange={(e) => setPhoneNumber(e.target.value)}
                       placeholder="0987654321"
-                      className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:border-rose-500 focus:ring-2 focus:ring-rose-100 transition-all outline-hidden"
+                      className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:border-[#0D3B2E] focus:ring-2 focus:ring-emerald-100 transition-all outline-hidden"
                     />
                     <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   </div>
@@ -313,7 +313,7 @@ export const AccountPage: React.FC = () => {
                   <button
                     type="submit"
                     disabled={profileLoading}
-                    className="px-6 py-3 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-md shadow-rose-600/25 transition-all flex items-center justify-center gap-2 disabled:bg-slate-300 disabled:shadow-none cursor-pointer"
+                    className="px-6 py-3 bg-[#0D3B2E] hover:bg-[#145341] text-white rounded-xl text-xs font-bold shadow-md shadow-rose-600/25 transition-all flex items-center justify-center gap-2 disabled:bg-slate-300 disabled:shadow-none cursor-pointer"
                   >
                     {profileLoading ? 'Đang cập nhật...' : 'Lưu thay đổi'}
                   </button>
@@ -337,7 +337,7 @@ export const AccountPage: React.FC = () => {
               )}
 
               {passwordError && (
-                <div className="mb-6 p-3.5 rounded-xl bg-rose-50 border border-rose-200 flex items-start gap-3 text-rose-700 text-xs">
+                <div className="mb-6 p-3.5 rounded-xl bg-[#E6EFE3] border border-emerald-200 flex items-start gap-3 text-[#0D3B2E] text-xs">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span className="font-medium leading-relaxed">{passwordError}</span>
                 </div>
@@ -354,7 +354,7 @@ export const AccountPage: React.FC = () => {
                     value={currentPassword}
                     onChange={(e) => setCurrentPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:border-rose-500 focus:ring-2 focus:ring-rose-100 transition-all outline-hidden"
+                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:border-[#0D3B2E] focus:ring-2 focus:ring-emerald-100 transition-all outline-hidden"
                   />
                 </div>
 
@@ -368,7 +368,7 @@ export const AccountPage: React.FC = () => {
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:border-rose-500 focus:ring-2 focus:ring-rose-100 transition-all outline-hidden"
+                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:border-[#0D3B2E] focus:ring-2 focus:ring-emerald-100 transition-all outline-hidden"
                   />
                 </div>
 
@@ -382,7 +382,7 @@ export const AccountPage: React.FC = () => {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:border-rose-500 focus:ring-2 focus:ring-rose-100 transition-all outline-hidden"
+                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:bg-white focus:border-[#0D3B2E] focus:ring-2 focus:ring-emerald-100 transition-all outline-hidden"
                   />
                 </div>
 
@@ -390,7 +390,7 @@ export const AccountPage: React.FC = () => {
                   <button
                     type="submit"
                     disabled={passwordLoading}
-                    className="px-6 py-3 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-md shadow-rose-600/25 transition-all flex items-center justify-center gap-2 disabled:bg-slate-300 disabled:shadow-none cursor-pointer"
+                    className="px-6 py-3 bg-[#0D3B2E] hover:bg-[#145341] text-white rounded-xl text-xs font-bold shadow-md shadow-rose-600/25 transition-all flex items-center justify-center gap-2 disabled:bg-slate-300 disabled:shadow-none cursor-pointer"
                   >
                     {passwordLoading ? 'Đang xử lý...' : 'Xác nhận đổi mật khẩu'}
                   </button>

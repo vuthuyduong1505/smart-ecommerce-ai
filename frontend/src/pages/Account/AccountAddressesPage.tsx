@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+﻿import React, { useEffect, useState, useCallback } from 'react';
 import { MapPin, Plus, Trash2, CheckCircle2, Edit2, X } from 'lucide-react';
 import { authService } from '../../services/authService';
 import { useAuth } from '../../contexts/AuthContext';
@@ -103,13 +103,13 @@ export const AccountAddressesPage: React.FC = () => {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-black text-slate-900 flex items-center gap-2">
-            <MapPin className="w-6 h-6 text-rose-600" /> Sổ Địa Chỉ Giao Hàng
+            <MapPin className="w-6 h-6 text-[#0D3B2E]" /> Sổ Địa Chỉ Giao Hàng
           </h1>
           <p className="text-xs text-slate-500 mt-1">Lưu sẵn địa chỉ để thanh toán COD nhanh chóng chỉ với 1 chạm.</p>
         </div>
         <button
           onClick={openCreate}
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-rose-600 text-white text-xs font-bold transition-colors"
+          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-[#0D3B2E] text-white text-xs font-bold transition-colors"
         >
           <Plus className="w-4 h-4" /> Thêm địa chỉ mới
         </button>
@@ -148,7 +148,7 @@ export const AccountAddressesPage: React.FC = () => {
                 {!addr.isDefault && addr.id ? (
                   <button
                     onClick={() => handleSetDefault(addr.id!)}
-                    className="font-bold text-slate-700 hover:text-rose-600"
+                    className="font-bold text-slate-700 hover:text-[#0D3B2E]"
                   >
                     Đặt làm mặc định
                   </button>
@@ -158,7 +158,7 @@ export const AccountAddressesPage: React.FC = () => {
                     <Edit2 className="w-3.5 h-3.5" />
                   </button>
                   {addr.id && (
-                    <button onClick={() => handleDelete(addr.id!)} className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50">
+                    <button onClick={() => handleDelete(addr.id!)} className="p-1.5 rounded-lg text-[#0D3B2E] hover:bg-[#E6EFE3]">
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   )}
@@ -190,12 +190,12 @@ export const AccountAddressesPage: React.FC = () => {
               </div>
               <input required placeholder="Tỉnh / Thành phố *" value={province} onChange={(e) => setProvince(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200" />
               <label className="flex items-center gap-2 pt-1 cursor-pointer">
-                <input type="checkbox" checked={isDefault} onChange={(e) => setIsDefault(e.target.checked)} className="accent-rose-600" />
+                <input type="checkbox" checked={isDefault} onChange={(e) => setIsDefault(e.target.checked)} className="accent-[#0D3B2E]" />
                 <span className="font-semibold text-slate-700">Đặt làm địa chỉ mặc định</span>
               </label>
               <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
                 <button type="button" onClick={() => setModalOpen(false)} className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-semibold">Hủy</button>
-                <button type="submit" disabled={saving} className="px-5 py-2 rounded-xl bg-slate-900 hover:bg-rose-600 text-white font-bold">
+                <button type="submit" disabled={saving} className="px-5 py-2 rounded-xl bg-slate-900 hover:bg-[#0D3B2E] text-white font-bold">
                   {saving ? 'Đang lưu...' : 'Lưu địa chỉ'}
                 </button>
               </div>

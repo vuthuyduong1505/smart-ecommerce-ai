@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { Link } from 'react-router-dom';
 import { Home, ShieldAlert, ArrowLeft } from 'lucide-react';
 
@@ -22,7 +22,7 @@ export const ForbiddenPage: React.FC = () => {
         <div className="flex flex-col sm:flex-row justify-center gap-3">
           <Link
             to="/"
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-rose-600 hover:bg-rose-700 text-white font-semibold rounded-xl transition-all shadow-md shadow-rose-600/20"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#0D3B2E] hover:bg-[#145341] text-white font-semibold rounded-xl transition-all shadow-md shadow-rose-600/20"
           >
             <Home className="w-4 h-4" /> Về Trang Chủ
           </Link>

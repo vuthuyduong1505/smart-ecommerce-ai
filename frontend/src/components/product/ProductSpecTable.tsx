@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import {
   Cpu,
   HardDrive,
@@ -103,8 +103,8 @@ export const ProductSpecTable: React.FC<ProductSpecTableProps> = ({
     },
     {
       group: 'Pin & Trọng lượng máy (Physical)',
-      icon: <Battery className="w-4 h-4 text-rose-600" />,
-      badgeColor: 'bg-rose-50 text-rose-700 border-rose-200',
+      icon: <Battery className="w-4 h-4 text-[#0D3B2E]" />,
+      badgeColor: 'bg-[#E6EFE3] text-[#0D3B2E] border-emerald-200',
       rows: [
         {
           label: 'Dung lượng Pin',
@@ -176,7 +176,7 @@ export const ProductSpecTable: React.FC<ProductSpecTableProps> = ({
         {attributes.useCases && attributes.useCases.length > 0 && (
           <div className="rounded-2xl border border-slate-200/70 p-4 sm:p-5 bg-slate-50/60">
             <div className="flex items-center gap-2 mb-3">
-              <Tag className="w-4 h-4 text-rose-600" />
+              <Tag className="w-4 h-4 text-[#0D3B2E]" />
               <h4 className="text-sm font-bold text-slate-900">
                 Phân loại nhu cầu sử dụng tối ưu
               </h4>

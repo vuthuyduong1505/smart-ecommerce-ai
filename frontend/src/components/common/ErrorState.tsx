@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { AlertCircle, RefreshCw } from 'lucide-react';
 
 interface ErrorStateProps {
@@ -15,8 +15,8 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
   className = '',
 }) => {
   return (
-    <div className={`flex flex-col items-center justify-center p-8 bg-white rounded-2xl border border-rose-100 shadow-sm text-center ${className}`}>
-      <div className="w-14 h-14 rounded-full bg-rose-50 flex items-center justify-center text-rose-600 mb-4">
+    <div className={`flex flex-col items-center justify-center p-8 bg-white rounded-2xl border border-emerald-200 shadow-sm text-center ${className}`}>
+      <div className="w-14 h-14 rounded-full bg-[#E6EFE3] flex items-center justify-center text-[#0D3B2E] mb-4">
         <AlertCircle className="w-7 h-7" />
       </div>
       <h3 className="text-lg font-semibold text-slate-900 mb-1">{title}</h3>
@@ -24,7 +24,7 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
       {onRetry && (
         <button
           onClick={onRetry}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium transition-colors shadow-sm"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0D3B2E] hover:bg-[#145341] text-white text-sm font-medium transition-colors shadow-sm"
         >
           <RefreshCw className="w-4 h-4" />
           <span>Thử lại</span>

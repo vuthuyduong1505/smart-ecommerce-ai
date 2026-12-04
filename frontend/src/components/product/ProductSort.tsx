@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { ArrowUpDown } from 'lucide-react';
 
 interface ProductSortProps {
@@ -34,7 +34,7 @@ export const ProductSort: React.FC<ProductSortProps> = ({
       <select
         value={currentKey}
         onChange={handleChange}
-        className="bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-800 focus:outline-hidden focus:border-rose-500 focus:ring-2 focus:ring-rose-100 cursor-pointer shadow-2xs"
+        className="bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-800 focus:outline-hidden focus:border-[#0D3B2E] focus:ring-2 focus:ring-emerald-100 cursor-pointer shadow-2xs"
       >
         <option value="createdAt_DESC">Mới nhất</option>
         <option value="salePrice_ASC">Giá tăng dần</option>

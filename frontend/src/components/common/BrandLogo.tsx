@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 
 interface BrandLogoProps {
   name: string;
@@ -156,7 +156,7 @@ export const getBrandAccentStyles = (name: string) => {
     case 'lenovo':
       return {
         cardBorder: 'hover:border-[#E2231A]',
-        badgeBg: 'bg-rose-50 text-[#E2231A]',
+        badgeBg: 'bg-[#E6EFE3] text-[#E2231A]',
         badgeHover: 'group-hover:bg-[#E2231A] group-hover:text-white',
       };
     case 'acer':
@@ -174,8 +174,8 @@ export const getBrandAccentStyles = (name: string) => {
     default:
       return {
         cardBorder: 'hover:border-rose-400',
-        badgeBg: 'bg-rose-50 text-rose-600',
-        badgeHover: 'group-hover:bg-rose-600 group-hover:text-white',
+        badgeBg: 'bg-[#E6EFE3] text-[#0D3B2E]',
+        badgeHover: 'group-hover:bg-[#0D3B2E] group-hover:text-white',
       };
   }
 };

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import {
   CreditCard,
@@ -112,12 +112,12 @@ export const CheckoutPage: React.FC = () => {
     return (
       <div className="bg-slate-50 min-h-[60vh] flex items-center justify-center py-16 px-4">
         <div className="text-center max-w-md">
-          <AlertCircle className="w-12 h-12 text-rose-500 mx-auto mb-3" />
+          <AlertCircle className="w-12 h-12 text-[#0D3B2E] mx-auto mb-3" />
           <h2 className="text-xl font-bold text-slate-800 mb-2">Giỏ hàng trống</h2>
           <p className="text-sm text-slate-500 mb-6">Bạn chưa có sản phẩm nào trong giỏ để đặt hàng.</p>
           <Link
             to="/products"
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-rose-600 text-white rounded-xl text-sm font-semibold hover:bg-rose-700"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#0D3B2E] text-white rounded-xl text-sm font-semibold hover:bg-[#145341]"
           >
             Quay lại chọn sản phẩm
           </Link>
@@ -138,13 +138,13 @@ export const CheckoutPage: React.FC = () => {
             <ArrowLeft className="w-4 h-4" /> Quay lại giỏ hàng
           </Link>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-2 flex items-center gap-2">
-            <Truck className="w-7 h-7 text-rose-600" /> Xác Nhận Đặt Hàng & Thanh Toán
+            <Truck className="w-7 h-7 text-[#0D3B2E]" /> Xác Nhận Đặt Hàng & Thanh Toán
           </h1>
         </div>
 
         {error && (
-          <div className="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-sm flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+          <div className="mb-6 p-4 rounded-2xl bg-[#E6EFE3] border border-emerald-200 text-rose-800 text-sm flex items-start gap-3">
+            <AlertCircle className="w-5 h-5 text-[#0D3B2E] shrink-0 mt-0.5" />
             <div className="flex-1">
               <strong className="block font-semibold">Đặt hàng chưa thành công</strong>
               <p className="mt-0.5">{error}</p>
@@ -159,9 +159,9 @@ export const CheckoutPage: React.FC = () => {
             <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-xs">
               <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
                 <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
-                  <MapPin className="w-5 h-5 text-rose-600" /> 1. Thông Tin Nhận Hàng
+                  <MapPin className="w-5 h-5 text-[#0D3B2E]" /> 1. Thông Tin Nhận Hàng
                 </h2>
-                <Link to="/account/addresses" className="text-xs font-bold text-rose-600 hover:underline">
+                <Link to="/account/addresses" className="text-xs font-bold text-[#0D3B2E] hover:underline">
                   Quản lý sổ địa chỉ
                 </Link>
               </div>
@@ -192,7 +192,7 @@ export const CheckoutPage: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Họ và tên người nhận <span className="text-rose-500">*</span>
+                    Họ và tên người nhận <span className="text-[#0D3B2E]">*</span>
                   </label>
                   <div className="relative">
                     <User className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -202,14 +202,14 @@ export const CheckoutPage: React.FC = () => {
                       value={receiverName}
                       onChange={(e) => setReceiverName(e.target.value)}
                       placeholder="VD: Nguyễn Văn An"
-                      className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-hidden focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500"
+                      className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-hidden focus:ring-2 focus:ring-rose-500/20 focus:border-[#0D3B2E]"
                     />
                   </div>
                 </div>
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Số điện thoại <span className="text-rose-500">*</span>
+                    Số điện thoại <span className="text-[#0D3B2E]">*</span>
                   </label>
                   <div className="relative">
                     <Phone className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -219,14 +219,14 @@ export const CheckoutPage: React.FC = () => {
                       value={phoneNumber}
                       onChange={(e) => setPhoneNumber(e.target.value)}
                       placeholder="VD: 0987654321"
-                      className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-hidden focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500"
+                      className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-hidden focus:ring-2 focus:ring-rose-500/20 focus:border-[#0D3B2E]"
                     />
                   </div>
                 </div>
 
                 <div className="sm:col-span-2">
                   <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Địa chỉ nhận hàng chi tiết <span className="text-rose-500">*</span>
+                    Địa chỉ nhận hàng chi tiết <span className="text-[#0D3B2E]">*</span>
                   </label>
                   <input
                     type="text"
@@ -234,7 +234,7 @@ export const CheckoutPage: React.FC = () => {
                     value={fullAddress}
                     onChange={(e) => setFullAddress(e.target.value)}
                     placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố..."
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-hidden focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-hidden focus:ring-2 focus:ring-rose-500/20 focus:border-[#0D3B2E]"
                   />
                 </div>
 
@@ -247,7 +247,7 @@ export const CheckoutPage: React.FC = () => {
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Ví dụ: Giao giờ hành chính, gọi trước khi giao..."
-                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-hidden focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-hidden focus:ring-2 focus:ring-rose-500/20 focus:border-[#0D3B2E]"
                   />
                 </div>
               </div>
@@ -256,12 +256,12 @@ export const CheckoutPage: React.FC = () => {
             {/* 2. Payment Method */}
             <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-xs">
               <h2 className="text-base sm:text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
-                <CreditCard className="w-5 h-5 text-rose-600" /> 2. Phương Thức Thanh Toán
+                <CreditCard className="w-5 h-5 text-[#0D3B2E]" /> 2. Phương Thức Thanh Toán
               </h2>
 
-              <div className="border-2 border-rose-600 bg-rose-50/40 rounded-xl p-4 flex items-start gap-3.5">
-                <div className="mt-0.5 w-5 h-5 rounded-full border-2 border-rose-600 flex items-center justify-center shrink-0 bg-white">
-                  <div className="w-2.5 h-2.5 rounded-full bg-rose-600" />
+              <div className="border-2 border-[#0D3B2E] bg-[#E6EFE3]/40 rounded-xl p-4 flex items-start gap-3.5">
+                <div className="mt-0.5 w-5 h-5 rounded-full border-2 border-[#0D3B2E] flex items-center justify-center shrink-0 bg-white">
+                  <div className="w-2.5 h-2.5 rounded-full bg-[#0D3B2E]" />
                 </div>
                 <div className="flex-1">
                   <p className="font-bold text-slate-900 text-sm">
@@ -271,7 +271,7 @@ export const CheckoutPage: React.FC = () => {
                     Bạn chỉ phải thanh toán tiền mặt cho nhân viên giao hàng sau khi nhận và kiểm tra laptop.
                   </p>
                 </div>
-                <Truck className="w-6 h-6 text-rose-600 shrink-0" />
+                <Truck className="w-6 h-6 text-[#0D3B2E] shrink-0" />
               </div>
 
               <p className="text-xs text-slate-400 mt-3 italic">
@@ -282,7 +282,7 @@ export const CheckoutPage: React.FC = () => {
             {/* 3. Items list preview */}
             <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-xs">
               <h2 className="text-base sm:text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
-                <Laptop className="w-5 h-5 text-rose-600" /> 3. Danh Sách Sản Phẩm ({checkoutQty})
+                <Laptop className="w-5 h-5 text-[#0D3B2E]" /> 3. Danh Sách Sản Phẩm ({checkoutQty})
               </h2>
 
               <div className="divide-y divide-slate-100">
@@ -341,7 +341,7 @@ export const CheckoutPage: React.FC = () => {
 
                 <div className="pt-3 border-t border-slate-100 flex justify-between items-baseline">
                   <span className="text-base font-bold text-slate-900">Tổng thanh toán</span>
-                  <span className="text-2xl font-black text-rose-600">
+                  <span className="text-2xl font-black text-[#0D3B2E]">
                     {formatPrice(checkoutSubtotal)}
                   </span>
                 </div>
@@ -350,7 +350,7 @@ export const CheckoutPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full flex items-center justify-center gap-2 py-3.5 px-4 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl shadow-md shadow-rose-600/20 transition-all text-sm disabled:opacity-50"
+                className="w-full flex items-center justify-center gap-2 py-3.5 px-4 bg-[#0D3B2E] hover:bg-[#145341] text-white font-bold rounded-xl shadow-md shadow-rose-600/20 transition-all text-sm disabled:opacity-50"
               >
                 {submitting ? (
                   <>

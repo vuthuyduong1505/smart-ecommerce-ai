@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface PaginationProps {
@@ -86,7 +86,7 @@ export const Pagination: React.FC<PaginationProps> = ({
               onClick={() => onPageChange(item)}
               className={`min-w-[40px] h-10 px-3 rounded-lg text-sm font-semibold transition-all ${
                 isActive
-                  ? 'bg-rose-600 text-white shadow-sm'
+                  ? 'bg-[#0D3B2E] text-white shadow-sm'
                   : 'border border-slate-200 text-slate-700 hover:bg-slate-50'
               }`}
             >

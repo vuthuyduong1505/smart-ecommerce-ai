@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { Link } from 'react-router-dom';
 import { Scale, X, ShoppingCart, Star, Laptop } from 'lucide-react';
 import { useCompare } from '../../contexts/CompareContext';
@@ -21,7 +21,7 @@ export const ComparePage: React.FC = () => {
         </p>
         <Link
           to="/products"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-rose-600 text-white text-xs font-bold"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-[#0D3B2E] text-white text-xs font-bold"
         >
           <Laptop className="w-4 h-4" /> Chọn sản phẩm ngay
         </Link>
@@ -31,7 +31,7 @@ export const ComparePage: React.FC = () => {
 
   const rows = [
     { label: 'Thương hiệu', render: (p: any) => p.brandName },
-    { label: 'Giá bán', render: (p: any) => <span className="font-black text-rose-600">{formatCurrency(p.salePrice)}</span> },
+    { label: 'Giá bán', render: (p: any) => <span className="font-black text-[#0D3B2E]">{formatCurrency(p.salePrice)}</span> },
     { label: 'Đánh giá', render: (p: any) => <span className="inline-flex items-center gap-1 font-bold"><Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" /> {p.ratingSummary?.averageRating?.toFixed(1) || '5.0'}</span> },
     { label: 'CPU', render: (p: any) => p.attributes?.cpu?.model || '—' },
     { label: 'GPU / Card đồ họa', render: (p: any) => p.attributes?.gpu?.model || '—' },
@@ -39,7 +39,7 @@ export const ComparePage: React.FC = () => {
     { label: 'Ổ cứng (SSD)', render: (p: any) => p.attributes?.storage?.capacityGb ? `${p.attributes.storage.capacityGb}GB ${p.attributes.storage.storageType || ''}` : '—' },
     { label: 'Màn hình', render: (p: any) => p.attributes?.display?.sizeInches ? `${p.attributes.display.sizeInches}" ${p.attributes.display.resolution || ''} ${p.attributes.display.refreshRateHz ? p.attributes.display.refreshRateHz + 'Hz' : ''}` : '—' },
     { label: 'Trọng lượng', render: (p: any) => p.attributes?.physical?.weightKg ? `${p.attributes.physical.weightKg} kg` : '—' },
-    { label: 'Tình trạng kho', render: (p: any) => p.inStock ? <span className="text-emerald-600 font-bold">Còn hàng</span> : <span className="text-rose-600 font-bold">Hết hàng</span> },
+    { label: 'Tình trạng kho', render: (p: any) => p.inStock ? <span className="text-emerald-600 font-bold">Còn hàng</span> : <span className="text-[#0D3B2E] font-bold">Hết hàng</span> },
   ];
 
   return (
@@ -47,10 +47,10 @@ export const ComparePage: React.FC = () => {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-black text-slate-900 flex items-center gap-2">
-            <Scale className="w-6 h-6 text-rose-600" /> So Sánh Sản Phẩm ({compareItems.length}/4)
+            <Scale className="w-6 h-6 text-[#0D3B2E]" /> So Sánh Sản Phẩm ({compareItems.length}/4)
           </h1>
         </div>
-        <button onClick={clearCompare} className="text-xs font-bold text-rose-600 hover:underline">
+        <button onClick={clearCompare} className="text-xs font-bold text-[#0D3B2E] hover:underline">
           Xóa tất cả so sánh
         </button>
       </div>
@@ -64,7 +64,7 @@ export const ComparePage: React.FC = () => {
                 <th key={p.id} className="p-4 align-top relative min-w-[200px]">
                   <button
                     onClick={() => removeFromCompare(p.id)}
-                    className="absolute top-3 right-3 p-1 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-600"
+                    className="absolute top-3 right-3 p-1 rounded-full bg-slate-100 hover:bg-[#DCE8D8] text-slate-500 hover:text-[#0D3B2E]"
                     title="Bỏ khỏi so sánh"
                   >
                     <X className="w-3.5 h-3.5" />
@@ -75,14 +75,14 @@ export const ComparePage: React.FC = () => {
                       alt={p.name}
                       className="w-full h-28 object-contain bg-slate-50 rounded-xl p-2"
                     />
-                    <p className="text-xs sm:text-sm font-bold text-slate-900 hover:text-rose-600 line-clamp-2">
+                    <p className="text-xs sm:text-sm font-bold text-slate-900 hover:text-[#0D3B2E] line-clamp-2">
                       {p.name}
                     </p>
                   </Link>
                   <button
                     onClick={() => isAuthenticated && addToCart(p.id, 1)}
                     disabled={!p.inStock}
-                    className="mt-3 w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-slate-900 hover:bg-rose-600 disabled:bg-slate-200 text-white text-xs font-bold transition-colors"
+                    className="mt-3 w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-slate-900 hover:bg-[#0D3B2E] disabled:bg-slate-200 text-white text-xs font-bold transition-colors"
                   >
                     <ShoppingCart className="w-3.5 h-3.5" /> Thêm vào giỏ
                   </button>

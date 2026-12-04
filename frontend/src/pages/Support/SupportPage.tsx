@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { Link } from 'react-router-dom';
 import { Headphones, ShieldCheck, Truck, RotateCcw, HelpCircle } from 'lucide-react';
 
@@ -26,7 +26,7 @@ export const SupportPage: React.FC = () => {
     <div className="max-w-4xl mx-auto py-8 space-y-10">
       <div className="text-center space-y-2">
         <div className="w-14 h-14 rounded-2xl bg-slate-900 text-white flex items-center justify-center mx-auto mb-3">
-          <Headphones className="w-7 h-7 text-rose-500" />
+          <Headphones className="w-7 h-7 text-[#0D3B2E]" />
         </div>
         <h1 className="text-2xl sm:text-3xl font-black text-slate-900">Trung Tâm Hỗ Trợ Khách Hàng</h1>
         <p className="text-xs sm:text-sm text-slate-500">
@@ -36,17 +36,17 @@ export const SupportPage: React.FC = () => {
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-2">
-          <Truck className="w-6 h-6 text-rose-600" />
+          <Truck className="w-6 h-6 text-[#0D3B2E]" />
           <h3 className="font-bold text-sm text-slate-900">Giao hàng miễn phí</h3>
           <p className="text-xs text-slate-500">Freeship toàn quốc, giao nhanh 2–4h nội thành Hà Nội & TP.HCM.</p>
         </div>
         <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-2">
-          <RotateCcw className="w-6 h-6 text-rose-600" />
+          <RotateCcw className="w-6 h-6 text-[#0D3B2E]" />
           <h3 className="font-bold text-sm text-slate-900">Đổi trả 30 ngày</h3>
           <p className="text-xs text-slate-500">Hỗ trợ đổi mới miễn phí trong 30 ngày đầu nếu có lỗi phần cứng.</p>
         </div>
         <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-2">
-          <ShieldCheck className="w-6 h-6 text-rose-600" />
+          <ShieldCheck className="w-6 h-6 text-[#0D3B2E]" />
           <h3 className="font-bold text-sm text-slate-900">Bảo hành chính hãng</h3>
           <p className="text-xs text-slate-500">100% sản phẩm có tem bảo hành và xuất hóa đơn đầy đủ.</p>
         </div>
@@ -54,7 +54,7 @@ export const SupportPage: React.FC = () => {
 
       <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 space-y-5 shadow-xs">
         <h2 className="text-lg font-black text-slate-900 flex items-center gap-2">
-          <HelpCircle className="w-5 h-5 text-rose-600" /> Câu Hỏi Thường Gặp (FAQ)
+          <HelpCircle className="w-5 h-5 text-[#0D3B2E]" /> Câu Hỏi Thường Gặp (FAQ)
         </h2>
         <div className="divide-y divide-slate-100">
           {FAQS.map((item, idx) => (
@@ -69,7 +69,7 @@ export const SupportPage: React.FC = () => {
       <div className="text-center">
         <Link
           to="/track-order"
-          className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-slate-900 hover:bg-rose-600 text-white text-xs font-bold transition-colors"
+          className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-slate-900 hover:bg-[#0D3B2E] text-white text-xs font-bold transition-colors"
         >
           Tra cứu đơn hàng ngay →
         </Link>

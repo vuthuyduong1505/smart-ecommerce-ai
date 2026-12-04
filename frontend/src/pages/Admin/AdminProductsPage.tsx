@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+﻿import React, { useEffect, useState, useCallback } from 'react';
 import {
   Plus,
   Search,
@@ -225,7 +225,7 @@ export const AdminProductsPage: React.FC = () => {
         </div>
         <button
           onClick={openCreateModal}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-rose-600 text-white text-xs font-bold transition-colors shadow-xs"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-[#0D3B2E] text-white text-xs font-bold transition-colors shadow-xs"
         >
           <Plus className="w-4 h-4" />
           <span>Thêm sản phẩm</span>
@@ -255,10 +255,10 @@ export const AdminProductsPage: React.FC = () => {
             <p className="text-lg font-black text-amber-900">{summary?.lowStockProducts ?? 0}</p>
           </div>
         </div>
-        <div className="bg-rose-50/70 rounded-2xl border border-rose-200/70 p-3.5 flex items-center gap-3">
-          <XCircle className="w-5 h-5 text-rose-600" />
+        <div className="bg-[#E6EFE3]/70 rounded-2xl border border-emerald-200/70 p-3.5 flex items-center gap-3">
+          <XCircle className="w-5 h-5 text-[#0D3B2E]" />
           <div>
-            <p className="text-[11px] text-rose-700 font-semibold">Hết hàng</p>
+            <p className="text-[11px] text-[#0D3B2E] font-semibold">Hết hàng</p>
             <p className="text-lg font-black text-rose-900">{summary?.outOfStockProducts ?? 0}</p>
           </div>
         </div>
@@ -305,7 +305,7 @@ export const AdminProductsPage: React.FC = () => {
                 setPage(0);
               }}
               placeholder="Tìm theo tên sản phẩm, mã SKU..."
-              className="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:border-rose-500 outline-hidden"
+              className="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:border-[#0D3B2E] outline-hidden"
             />
           </div>
           <select
@@ -369,7 +369,7 @@ export const AdminProductsPage: React.FC = () => {
                         </span>
                       </td>
                       <td className="py-3 px-4 text-right">
-                        <p className="font-bold text-rose-600 tabular-nums">{formatCurrency(p.salePrice)}</p>
+                        <p className="font-bold text-[#0D3B2E] tabular-nums">{formatCurrency(p.salePrice)}</p>
                         {p.listPrice > p.salePrice && (
                           <p className="text-[10px] text-slate-400 line-through tabular-nums">
                             {formatCurrency(p.listPrice)}
@@ -377,7 +377,7 @@ export const AdminProductsPage: React.FC = () => {
                         )}
                       </td>
                       <td className="py-3 px-4 text-center font-bold tabular-nums">
-                        <span className={avail <= 0 ? 'text-rose-600' : avail <= 5 ? 'text-amber-600' : 'text-emerald-600'}>
+                        <span className={avail <= 0 ? 'text-[#0D3B2E]' : avail <= 5 ? 'text-amber-600' : 'text-emerald-600'}>
                           {avail}
                         </span>
                       </td>
@@ -404,7 +404,7 @@ export const AdminProductsPage: React.FC = () => {
                           </button>
                           <button
                             onClick={() => handleDelete(p)}
-                            className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50"
+                            className="p-1.5 rounded-lg text-[#0D3B2E] hover:bg-[#E6EFE3]"
                             title="Lưu trữ / Xóa"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -440,7 +440,7 @@ export const AdminProductsPage: React.FC = () => {
             </div>
 
             {formError && (
-              <div className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs">
+              <div className="mb-4 p-3 rounded-xl bg-[#E6EFE3] border border-emerald-200 text-[#0D3B2E] text-xs">
                 {formError}
               </div>
             )}
@@ -584,7 +584,7 @@ export const AdminProductsPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-5 py-2 rounded-xl bg-slate-900 hover:bg-rose-600 text-white font-bold transition-colors"
+                  className="px-5 py-2 rounded-xl bg-slate-900 hover:bg-[#0D3B2E] text-white font-bold transition-colors"
                 >
                   {saving ? 'Đang lưu...' : 'Lưu sản phẩm'}
                 </button>

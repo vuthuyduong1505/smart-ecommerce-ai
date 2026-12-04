@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ShoppingCart,
@@ -62,7 +62,7 @@ export const CartPage: React.FC = () => {
     return (
       <div className="bg-slate-50 min-h-[65vh] flex items-center justify-center py-16 px-4">
         <div className="text-center max-w-md mx-auto">
-          <div className="w-20 h-20 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-4 border border-rose-100 shadow-xs">
+          <div className="w-20 h-20 rounded-2xl bg-[#E6EFE3] text-[#0D3B2E] flex items-center justify-center mx-auto mb-4 border border-emerald-200 shadow-xs">
             <ShoppingCart className="w-10 h-10" />
           </div>
           <h1 className="text-2xl font-extrabold text-slate-900 mb-2">Giỏ hàng của bạn đang trống</h1>
@@ -71,7 +71,7 @@ export const CartPage: React.FC = () => {
           </p>
           <Link
             to="/products"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-rose-600 hover:bg-rose-700 text-white font-semibold rounded-xl transition-all shadow-md shadow-rose-600/20 text-sm"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-[#0D3B2E] hover:bg-[#145341] text-white font-semibold rounded-xl transition-all shadow-md shadow-rose-600/20 text-sm"
           >
             <Laptop className="w-4 h-4" /> Khám Phá Laptop Ngay
           </Link>
@@ -86,7 +86,7 @@ export const CartPage: React.FC = () => {
         <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2.5">
-              <ShoppingCart className="w-7 h-7 text-rose-600" /> Giỏ Hàng Của Bạn
+              <ShoppingCart className="w-7 h-7 text-[#0D3B2E]" /> Giỏ Hàng Của Bạn
             </h1>
             <p className="text-sm text-slate-500 mt-1">
               Bạn có <strong>{cart.totalQuantity}</strong> sản phẩm trong giỏ hàng.
@@ -96,7 +96,7 @@ export const CartPage: React.FC = () => {
           <button
             onClick={handleClearCart}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-xl transition-colors self-start sm:self-auto disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#0D3B2E] hover:text-[#0D3B2E] bg-[#E6EFE3] hover:bg-[#DCE8D8] rounded-xl transition-colors self-start sm:self-auto disabled:opacity-50"
           >
             <Trash2 className="w-4 h-4" /> Xóa tất cả
           </button>
@@ -135,7 +135,7 @@ export const CartPage: React.FC = () => {
                   disabled={selectedIds.length === 0 || loading}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
                 >
-                  <Heart className="w-3.5 h-3.5 text-rose-600" /> Chuyển sang Yêu thích
+                  <Heart className="w-3.5 h-3.5 text-[#0D3B2E]" /> Chuyển sang Yêu thích
                 </button>
                 <button
                   onClick={async () => {
@@ -145,7 +145,7 @@ export const CartPage: React.FC = () => {
                     setSelectedIds([]);
                   }}
                   disabled={selectedIds.length === 0 || loading}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-rose-200 text-xs font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-40"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-emerald-200 text-xs font-semibold text-[#0D3B2E] hover:bg-[#E6EFE3] disabled:opacity-40"
                 >
                   <Trash2 className="w-3.5 h-3.5" /> Xóa đã chọn
                 </button>
@@ -185,7 +185,7 @@ export const CartPage: React.FC = () => {
                   <div className="min-w-0 flex-1">
                     <Link
                       to={`/products/${item.productSlug}`}
-                      className="font-bold text-slate-900 hover:text-rose-600 transition-colors text-sm sm:text-base line-clamp-2"
+                      className="font-bold text-slate-900 hover:text-[#0D3B2E] transition-colors text-sm sm:text-base line-clamp-2"
                     >
                       {item.productName}
                     </Link>
@@ -194,7 +194,7 @@ export const CartPage: React.FC = () => {
                       {item.variantLabel ? ` · ${item.variantLabel}` : ''}
                     </p>
                     <div className="flex items-center gap-2 mt-1.5">
-                      <span className="text-sm font-extrabold text-rose-600">
+                      <span className="text-sm font-extrabold text-[#0D3B2E]">
                         {formatPrice(item.unitPrice)}
                       </span>
                       {item.listPrice && item.listPrice > item.unitPrice && (
@@ -242,7 +242,7 @@ export const CartPage: React.FC = () => {
                     onClick={() => removeItem(item.productId)}
                     disabled={loading}
                     title="Xóa sản phẩm này"
-                    className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors"
+                    className="p-2 text-slate-400 hover:text-[#0D3B2E] hover:bg-[#E6EFE3] rounded-xl transition-colors"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -253,7 +253,7 @@ export const CartPage: React.FC = () => {
             {/* Commitments badge */}
             <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-slate-600">
               <div className="flex items-center gap-2">
-                <Truck className="w-4 h-4 text-rose-600 shrink-0" />
+                <Truck className="w-4 h-4 text-[#0D3B2E] shrink-0" />
                 <span>Giao hàng toàn quốc</span>
               </div>
               <div className="flex items-center gap-2">
@@ -298,7 +298,7 @@ export const CartPage: React.FC = () => {
 
                 <div className="pt-3 border-t border-slate-100 flex justify-between items-baseline">
                   <span className="text-base font-bold text-slate-900">Tổng thanh toán</span>
-                  <span className="text-xl font-black text-rose-600">
+                  <span className="text-xl font-black text-[#0D3B2E]">
                     {formatPrice(
                       cart.items
                         .filter((i) => selectedIds.includes(i.productId))
@@ -312,7 +312,7 @@ export const CartPage: React.FC = () => {
                 <button
                   onClick={() => navigate('/checkout', { state: { selectedProductIds: selectedIds } })}
                   disabled={loading || selectedIds.length === 0}
-                  className="w-full flex items-center justify-center gap-2 py-3.5 px-4 bg-slate-900 hover:bg-rose-600 disabled:bg-slate-300 text-white font-bold rounded-xl shadow-md transition-all text-sm group"
+                  className="w-full flex items-center justify-center gap-2 py-3.5 px-4 bg-slate-900 hover:bg-[#0D3B2E] disabled:bg-slate-300 text-white font-bold rounded-xl shadow-md transition-all text-sm group"
                 >
                   <span>Tiến hành đặt hàng ({selectedIds.length})</span>
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, ShoppingCart, Trash2, Star, Laptop } from 'lucide-react';
 import { useWishlist } from '../../contexts/WishlistContext';
@@ -54,7 +54,7 @@ export const WishlistPage: React.FC = () => {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-black text-slate-900 flex items-center gap-2">
-            <Heart className="w-6 h-6 text-rose-600 fill-rose-600" /> Sản Phẩm Yêu Thích ({items.length})
+            <Heart className="w-6 h-6 text-[#0D3B2E] fill-rose-600" /> Sản Phẩm Yêu Thích ({items.length})
           </h1>
           <p className="text-xs text-slate-500 mt-1">Lưu lại các mẫu laptop, PC, màn hình bạn quan tâm để mua sau.</p>
         </div>
@@ -66,7 +66,7 @@ export const WishlistPage: React.FC = () => {
           <h3 className="text-base font-bold text-slate-800">Danh sách yêu thích đang trống</h3>
           <Link
             to="/products"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-rose-600 text-white text-xs font-bold transition-colors"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-[#0D3B2E] text-white text-xs font-bold transition-colors"
           >
             <Laptop className="w-4 h-4" /> Khám phá sản phẩm
           </Link>
@@ -89,14 +89,14 @@ export const WishlistPage: React.FC = () => {
               <button
                 onClick={handleBulkAddToCart}
                 disabled={selectedIds.length === 0 || busy}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-rose-600 disabled:opacity-40 text-white text-xs font-bold transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-[#0D3B2E] disabled:opacity-40 text-white text-xs font-bold transition-colors"
               >
                 <ShoppingCart className="w-3.5 h-3.5" /> Thêm vào giỏ
               </button>
               <button
                 onClick={handleBulkRemove}
                 disabled={selectedIds.length === 0 || busy}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 disabled:opacity-40 text-xs font-bold transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-emerald-200 text-[#0D3B2E] hover:bg-[#E6EFE3] disabled:opacity-40 text-xs font-bold transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" /> Xóa đã chọn
               </button>
@@ -124,7 +124,7 @@ export const WishlistPage: React.FC = () => {
                       />
                     </Link>
                     <div className="min-w-0">
-                      <Link to={`/products/${product.slug}`} className="font-bold text-sm text-slate-900 hover:text-rose-600 line-clamp-1">
+                      <Link to={`/products/${product.slug}`} className="font-bold text-sm text-slate-900 hover:text-[#0D3B2E] line-clamp-1">
                         {product.name}
                       </Link>
                       <div className="flex items-center gap-2 text-xs text-slate-500 mt-1">
@@ -133,7 +133,7 @@ export const WishlistPage: React.FC = () => {
                           {product.ratingSummary?.averageRating?.toFixed(1) || '5.0'}
                         </span>
                         <span>·</span>
-                        <span className={product.inStock ? 'text-emerald-600 font-semibold' : 'text-rose-600 font-semibold'}>
+                        <span className={product.inStock ? 'text-emerald-600 font-semibold' : 'text-[#0D3B2E] font-semibold'}>
                           {product.inStock ? 'Còn hàng' : 'Hết hàng'}
                         </span>
                       </div>
@@ -142,7 +142,7 @@ export const WishlistPage: React.FC = () => {
 
                   <div className="flex items-center gap-4">
                     <div className="text-right">
-                      <div className="text-sm font-black text-rose-600 tabular-nums">
+                      <div className="text-sm font-black text-[#0D3B2E] tabular-nums">
                         {formatCurrency(product.salePrice)}
                       </div>
                       {discount != null && discount > 0 && (
@@ -158,14 +158,14 @@ export const WishlistPage: React.FC = () => {
                         await toggleWishlist(product.id);
                       }}
                       disabled={!product.inStock}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-rose-600 disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-bold transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-[#0D3B2E] disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-bold transition-colors"
                     >
                       <ShoppingCart className="w-3.5 h-3.5" /> Thêm vào giỏ
                     </button>
 
                     <button
                       onClick={() => toggleWishlist(product.id)}
-                      className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                      className="p-2 rounded-xl text-slate-400 hover:text-[#0D3B2E] hover:bg-[#E6EFE3] transition-colors"
                       title="Xóa khỏi yêu thích"
                     >
                       <Trash2 className="w-4 h-4" />

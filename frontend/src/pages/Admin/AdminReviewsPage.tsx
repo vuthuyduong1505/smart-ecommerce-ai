@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+﻿import React, { useState, useEffect, useCallback } from 'react';
 import {
   Star,
   MessageSquare,
@@ -118,7 +118,7 @@ export const AdminReviewsPage: React.FC = () => {
         );
       case 'REJECTED':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-[#E6EFE3] text-[#0D3B2E] border border-emerald-200">
             <AlertCircle className="w-3.5 h-3.5" />
             Từ chối
           </span>
@@ -141,12 +141,12 @@ export const AdminReviewsPage: React.FC = () => {
         <div className="mb-6 flex items-center justify-between flex-wrap gap-4">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="text-xs font-bold text-rose-600 uppercase tracking-wider bg-rose-50 px-2.5 py-0.5 rounded-md border border-rose-200">
+              <span className="text-xs font-bold text-[#0D3B2E] uppercase tracking-wider bg-[#E6EFE3] px-2.5 py-0.5 rounded-md border border-emerald-200">
                 Admin Panel
               </span>
             </div>
             <h1 className="text-2xl font-black text-slate-900 flex items-center gap-2">
-              <ShieldCheck className="w-7 h-7 text-rose-600" />
+              <ShieldCheck className="w-7 h-7 text-[#0D3B2E]" />
               Kiểm duyệt đánh giá sản phẩm
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
@@ -192,7 +192,7 @@ export const AdminReviewsPage: React.FC = () => {
                   setCurrentPage(0);
                 }}
                 placeholder="Tìm theo tên sản phẩm, tên khách, email, mã đơn..."
-                className="w-full text-xs sm:text-sm pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500"
+                className="w-full text-xs sm:text-sm pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-[#0D3B2E]"
               />
             </div>
 
@@ -212,7 +212,7 @@ export const AdminReviewsPage: React.FC = () => {
                   }}
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
                     statusFilter === tab.val
-                      ? 'bg-rose-600 text-white shadow-xs'
+                      ? 'bg-[#0D3B2E] text-white shadow-xs'
                       : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                   }`}
                 >
@@ -305,10 +305,10 @@ export const AdminReviewsPage: React.FC = () => {
                             <Link
                               to={rev.productSlug ? `/products/${rev.productSlug}` : '#'}
                               target="_blank"
-                              className="font-bold text-slate-900 hover:text-rose-600 transition-colors line-clamp-2 inline-flex items-center gap-1 group"
+                              className="font-bold text-slate-900 hover:text-[#0D3B2E] transition-colors line-clamp-2 inline-flex items-center gap-1 group"
                             >
                               <span>{rev.productName}</span>
-                              <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-rose-600 shrink-0" />
+                              <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-[#0D3B2E] shrink-0" />
                             </Link>
                             <span className="text-[11px] text-slate-400 font-mono block mt-0.5">
                               ID: {rev.productId.substring(0, 8)}...
@@ -366,7 +366,7 @@ export const AdminReviewsPage: React.FC = () => {
                         </p>
 
                         {rev.status === 'REJECTED' && rev.rejectionReason && (
-                          <div className="mt-2 text-[11px] text-rose-600 bg-rose-50 px-2.5 py-1 rounded-md border border-rose-200">
+                          <div className="mt-2 text-[11px] text-[#0D3B2E] bg-[#E6EFE3] px-2.5 py-1 rounded-md border border-emerald-200">
                             <strong>Lý do từ chối:</strong> {rev.rejectionReason}
                           </div>
                         )}
@@ -396,7 +396,7 @@ export const AdminReviewsPage: React.FC = () => {
                             <button
                               disabled={actionLoadingId === rev.id}
                               onClick={() => handleOpenReject(rev)}
-                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition-all disabled:opacity-50"
+                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#E6EFE3] hover:bg-[#DCE8D8] text-[#0D3B2E] border border-emerald-200 text-xs font-bold transition-all disabled:opacity-50"
                               title="Từ chối đánh giá"
                             >
                               <X className="w-3.5 h-3.5" />
@@ -469,7 +469,7 @@ export const AdminReviewsPage: React.FC = () => {
                     value={rejectionReason}
                     onChange={(e) => setRejectionReason(e.target.value)}
                     placeholder="Nhập lý do vi phạm hoặc cần chỉnh sửa..."
-                    className="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500"
+                    className="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-[#0D3B2E]"
                     required
                   />
                 </div>
@@ -485,7 +485,7 @@ export const AdminReviewsPage: React.FC = () => {
                   <button
                     type="submit"
                     disabled={actionLoadingId === targetReview.id}
-                    className="px-4 py-2 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition-colors shadow-xs"
+                    className="px-4 py-2 text-xs font-bold text-white bg-[#0D3B2E] hover:bg-[#145341] rounded-xl transition-colors shadow-xs"
                   >
                     Xác nhận từ chối
                   </button>

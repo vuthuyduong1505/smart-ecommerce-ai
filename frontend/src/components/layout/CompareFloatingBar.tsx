@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { Link } from 'react-router-dom';
 import { Scale, X, ArrowRight } from 'lucide-react';
 import { useCompare } from '../../contexts/CompareContext';
@@ -11,7 +11,7 @@ export const CompareFloatingBar: React.FC = () => {
   return (
     <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[95%] max-w-4xl bg-slate-900 text-white rounded-2xl shadow-2xl border border-slate-700/80 px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
       <div className="flex items-center gap-3 overflow-x-auto w-full sm:w-auto">
-        <div className="flex items-center gap-1.5 text-xs font-bold text-rose-400 shrink-0">
+        <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-300 shrink-0">
           <Scale className="w-4 h-4" />
           <span>So sánh ({compareItems.length}/4):</span>
         </div>
@@ -24,7 +24,7 @@ export const CompareFloatingBar: React.FC = () => {
               <span className="truncate font-medium">{item.name}</span>
               <button
                 onClick={() => removeFromCompare(item.id)}
-                className="text-slate-400 hover:text-rose-400 shrink-0"
+                className="text-slate-400 hover:text-emerald-300 shrink-0"
                 title="Bỏ khỏi so sánh"
               >
                 <X className="w-3.5 h-3.5" />
@@ -43,7 +43,7 @@ export const CompareFloatingBar: React.FC = () => {
         </button>
         <Link
           to="/compare"
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0D3B2E] hover:bg-[#145341] text-white text-xs font-bold transition-colors"
         >
           <span>So sánh ngay</span>
           <ArrowRight className="w-3.5 h-3.5" />

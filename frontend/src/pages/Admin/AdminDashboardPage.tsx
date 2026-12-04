@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Package,
@@ -41,7 +41,7 @@ export const AdminDashboardPage: React.FC = () => {
         </div>
         <Link
           to="/admin/products"
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-rose-600 text-white text-xs font-bold transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-[#0D3B2E] text-white text-xs font-bold transition-colors"
         >
           <span>Quản lý sản phẩm</span>
           <ArrowRight className="w-4 h-4" />
@@ -74,10 +74,10 @@ export const AdminDashboardPage: React.FC = () => {
           <p className="text-2xl font-black text-amber-900 tabular-nums">{summary?.lowStockProducts ?? 0}</p>
         </div>
 
-        <div className="bg-rose-50/60 rounded-2xl border border-rose-200/70 p-4">
+        <div className="bg-[#E6EFE3]/60 rounded-2xl border border-emerald-200/70 p-4">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-semibold text-rose-700">Hết hàng</span>
-            <XCircle className="w-4 h-4 text-rose-600" />
+            <span className="text-xs font-semibold text-[#0D3B2E]">Hết hàng</span>
+            <XCircle className="w-4 h-4 text-[#0D3B2E]" />
           </div>
           <p className="text-2xl font-black text-rose-900 tabular-nums">{summary?.outOfStockProducts ?? 0}</p>
         </div>
@@ -94,7 +94,7 @@ export const AdminDashboardPage: React.FC = () => {
       {/* Business KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-[#E6EFE3] text-[#0D3B2E] flex items-center justify-center shrink-0">
             <DollarSign className="w-6 h-6" />
           </div>
           <div>
@@ -139,15 +139,15 @@ export const AdminDashboardPage: React.FC = () => {
       {/* Quick Navigation */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         <Link to="/admin/orders" className="bg-white rounded-2xl border border-slate-200 p-5 hover:border-rose-300 transition-all group">
-          <h3 className="font-bold text-slate-900 group-hover:text-rose-600">Xử lý Đơn hàng →</h3>
+          <h3 className="font-bold text-slate-900 group-hover:text-[#0D3B2E]">Xử lý Đơn hàng →</h3>
           <p className="text-xs text-slate-500 mt-1">Xác nhận đơn COD, chuyển trạng thái giao hàng và hoàn thành đơn.</p>
         </Link>
         <Link to="/admin/questions" className="bg-white rounded-2xl border border-slate-200 p-5 hover:border-rose-300 transition-all group">
-          <h3 className="font-bold text-slate-900 group-hover:text-rose-600">Trả lời Hỏi & Đáp →</h3>
+          <h3 className="font-bold text-slate-900 group-hover:text-[#0D3B2E]">Trả lời Hỏi & Đáp →</h3>
           <p className="text-xs text-slate-500 mt-1">Giải đáp thắc mắc kỹ thuật của khách hàng trên trang sản phẩm.</p>
         </Link>
         <Link to="/admin/users" className="bg-white rounded-2xl border border-slate-200 p-5 hover:border-rose-300 transition-all group">
-          <h3 className="font-bold text-slate-900 group-hover:text-rose-600">Quản lý Người dùng →</h3>
+          <h3 className="font-bold text-slate-900 group-hover:text-[#0D3B2E]">Quản lý Người dùng →</h3>
           <p className="text-xs text-slate-500 mt-1">Khóa/mở khóa tài khoản và phân quyền Quản trị viên an toàn.</p>
         </Link>
       </div>

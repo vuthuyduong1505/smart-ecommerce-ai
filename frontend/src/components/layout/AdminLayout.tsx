@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -38,15 +38,15 @@ export const AdminLayout: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 flex">
-      {/* Dark Slate Navy Sidebar */}
-      <aside className="w-64 bg-slate-900 text-slate-300 flex-col hidden lg:flex shrink-0 border-r border-slate-800">
+      {/* Deep Forest Green VIVA Sidebar */}
+      <aside className="w-64 bg-[#0D3B2E] text-emerald-100/80 flex-col hidden lg:flex shrink-0 border-r border-emerald-950">
         <div className="p-5 border-b border-slate-800 flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-rose-600 flex items-center justify-center text-white">
+          <div className="w-9 h-9 rounded-xl bg-[#0D3B2E] flex items-center justify-center text-white">
             <Laptop className="w-5 h-5" />
           </div>
           <div>
             <span className="text-base font-black text-white block leading-tight">
-              SMART<span className="text-rose-500">LAP</span>
+              SMART<span className="text-emerald-400">LAP</span>
             </span>
             <span className="text-[10px] uppercase tracking-wider text-slate-400 font-bold">
               Admin Portal
@@ -66,7 +66,7 @@ export const AdminLayout: React.FC = () => {
                 to={item.path}
                 className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
                   active
-                    ? 'bg-rose-600 text-white shadow-sm'
+                    ? 'bg-[#0D3B2E] text-white shadow-sm'
                     : 'text-slate-300 hover:bg-slate-800 hover:text-white'
                 }`}
               >
@@ -87,7 +87,7 @@ export const AdminLayout: React.FC = () => {
           </Link>
           <button
             onClick={handleLogout}
-            className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-rose-400 hover:bg-slate-800 transition-colors"
+            className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-emerald-300 hover:bg-slate-800 transition-colors"
           >
             <LogOut className="w-4 h-4" />
             <span>Đăng xuất</span>
@@ -100,7 +100,7 @@ export const AdminLayout: React.FC = () => {
         <header className="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30">
           <div className="flex items-center gap-3 lg:hidden">
             <Link to="/admin" className="font-black text-slate-900 text-sm">
-              SMART<span className="text-rose-600">LAP</span> Admin
+              SMART<span className="text-[#0D3B2E]">LAP</span> Admin
             </Link>
           </div>
           <div className="hidden lg:flex items-center gap-2 text-xs text-slate-500 font-medium">
@@ -110,7 +110,7 @@ export const AdminLayout: React.FC = () => {
           <div className="flex items-center gap-3">
             <Link
               to="/"
-              className="lg:hidden text-xs font-semibold text-rose-600 hover:underline"
+              className="lg:hidden text-xs font-semibold text-[#0D3B2E] hover:underline"
             >
               Về cửa hàng
             </Link>

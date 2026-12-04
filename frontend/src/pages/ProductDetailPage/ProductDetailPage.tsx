@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -169,7 +169,7 @@ export const ProductDetailPage: React.FC = () => {
   if (notFound) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-20 text-center">
-        <div className="w-20 h-20 bg-rose-50 text-rose-600 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-xs">
+        <div className="w-20 h-20 bg-[#E6EFE3] text-[#0D3B2E] rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-xs">
           <XCircle className="w-10 h-10" />
         </div>
         <h1 className="text-2xl font-bold text-slate-900 mb-2">
@@ -187,7 +187,7 @@ export const ProductDetailPage: React.FC = () => {
           </button>
           <Link
             to="/products"
-            className="inline-flex items-center gap-2 px-6 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-semibold rounded-xl transition-all shadow-md"
+            className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#0D3B2E] hover:bg-[#145341] text-white font-semibold rounded-xl transition-all shadow-md"
           >
             Xem danh sách Laptop
           </Link>
@@ -229,11 +229,11 @@ export const ProductDetailPage: React.FC = () => {
       <div className="bg-white border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
           <nav className="flex items-center gap-2 text-xs text-slate-500 overflow-x-auto whitespace-nowrap">
-            <Link to="/" className="hover:text-rose-600 transition-colors">
+            <Link to="/" className="hover:text-[#0D3B2E] transition-colors">
               Trang chủ
             </Link>
             <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-            <Link to="/products" className="hover:text-rose-600 transition-colors">
+            <Link to="/products" className="hover:text-[#0D3B2E] transition-colors">
               Laptop
             </Link>
             <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
@@ -249,7 +249,7 @@ export const ProductDetailPage: React.FC = () => {
         <div className="mb-4">
           <button
             onClick={() => navigate(-1)}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-rose-600 transition-colors group"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-[#0D3B2E] transition-colors group"
           >
             <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
             Quay lại danh sách sản phẩm
@@ -272,7 +272,7 @@ export const ProductDetailPage: React.FC = () => {
                 />
 
                 {discountPercent != null && discountPercent > 0 && (
-                  <span className="absolute top-4 left-4 bg-rose-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg shadow-sm z-10">
+                  <span className="absolute top-4 left-4 bg-[#0D3B2E] text-white text-xs font-bold px-2.5 py-1 rounded-lg shadow-sm z-10">
                     Giảm {discountPercent}%
                   </span>
                 )}
@@ -287,7 +287,7 @@ export const ProductDetailPage: React.FC = () => {
                       onClick={() => setSelectedImage(img)}
                       className={`relative w-18 h-18 rounded-xl border-2 overflow-hidden shrink-0 bg-slate-50 p-1 transition-all ${
                         selectedImage === img
-                          ? 'border-rose-600 shadow-xs'
+                          ? 'border-[#0D3B2E] shadow-xs'
                           : 'border-slate-200 hover:border-slate-300'
                       }`}
                     >
@@ -329,7 +329,7 @@ export const ProductDetailPage: React.FC = () => {
             <div className="lg:col-span-7 flex flex-col">
               {/* Brand and SKU */}
               <div className="flex items-center justify-between gap-4 mb-2">
-                <span className="text-xs font-bold text-rose-600 uppercase tracking-wider bg-rose-50 px-3 py-1 rounded-md border border-rose-100">
+                <span className="text-xs font-bold text-[#0D3B2E] uppercase tracking-wider bg-[#E6EFE3] px-3 py-1 rounded-md border border-emerald-200">
                   {product.brandName}
                 </span>
                 <span className="text-xs text-slate-400 font-mono">
@@ -350,8 +350,8 @@ export const ProductDetailPage: React.FC = () => {
                     Còn hàng ({product.inventory?.availableStock ?? 0} máy sẵn có trong kho)
                   </div>
                 ) : (
-                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-700 bg-rose-50 px-3 py-1 rounded-full border border-rose-200">
-                    <XCircle className="w-4 h-4 text-rose-600" />
+                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0D3B2E] bg-[#E6EFE3] px-3 py-1 rounded-full border border-emerald-200">
+                    <XCircle className="w-4 h-4 text-[#0D3B2E]" />
                     Tạm hết hàng
                   </div>
                 )}
@@ -365,7 +365,7 @@ export const ProductDetailPage: React.FC = () => {
               <div className="bg-slate-50/80 p-5 rounded-2xl border border-slate-200/80 mb-5">
                 <div className="text-xs text-slate-500 font-medium mb-1">Giá bán niêm yết:</div>
                 <div className="flex items-baseline flex-wrap gap-3">
-                  <span className="text-3xl sm:text-4xl font-extrabold text-rose-600 tabular-nums">
+                  <span className="text-3xl sm:text-4xl font-extrabold text-[#0D3B2E] tabular-nums">
                     {formatCurrency(selectedVariant?.salePrice ?? product.salePrice)}
                   </span>
                   {(selectedVariant?.listPrice ?? product.listPrice) > (selectedVariant?.salePrice ?? product.salePrice) && (
@@ -374,7 +374,7 @@ export const ProductDetailPage: React.FC = () => {
                     </span>
                   )}
                   {discountPercent != null && discountPercent > 0 && (
-                    <span className="bg-rose-100 text-rose-700 text-xs font-bold px-2 py-0.5 rounded-md">
+                    <span className="bg-[#DCE8D8] text-[#0D3B2E] text-xs font-bold px-2 py-0.5 rounded-md">
                       Tiết kiệm {discountPercent}%
                     </span>
                   )}
@@ -518,7 +518,7 @@ export const ProductDetailPage: React.FC = () => {
                     type="button"
                     onClick={handleAddToCart}
                     disabled={!product.inStock || actionLoading}
-                    className="flex-1 py-3.5 px-6 rounded-xl font-bold border-2 border-rose-600 text-rose-600 hover:bg-rose-50 transition-all flex items-center justify-center gap-2 disabled:border-slate-300 disabled:text-slate-400 disabled:bg-slate-100 disabled:cursor-not-allowed"
+                    className="flex-1 py-3.5 px-6 rounded-xl font-bold border-2 border-[#0D3B2E] text-[#0D3B2E] hover:bg-[#E6EFE3] transition-all flex items-center justify-center gap-2 disabled:border-slate-300 disabled:text-slate-400 disabled:bg-slate-100 disabled:cursor-not-allowed"
                   >
                     <ShoppingCart className="w-5 h-5" />
                     <span>{actionLoading ? 'Đang thêm...' : 'Thêm vào giỏ hàng'}</span>
@@ -527,7 +527,7 @@ export const ProductDetailPage: React.FC = () => {
                     type="button"
                     onClick={handleBuyNow}
                     disabled={!product.inStock || actionLoading}
-                    className="flex-1 py-3.5 px-6 rounded-xl font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-lg shadow-rose-600/25 transition-all flex items-center justify-center gap-2 disabled:bg-slate-300 disabled:shadow-none disabled:cursor-not-allowed"
+                    className="flex-1 py-3.5 px-6 rounded-xl font-bold bg-[#0D3B2E] hover:bg-[#145341] text-white shadow-lg shadow-rose-600/25 transition-all flex items-center justify-center gap-2 disabled:bg-slate-300 disabled:shadow-none disabled:cursor-not-allowed"
                   >
                     <Zap className="w-5 h-5" />
                     <span>Mua ngay</span>
@@ -544,7 +544,7 @@ export const ProductDetailPage: React.FC = () => {
                     title="Thêm vào yêu thích"
                     className={`p-3.5 rounded-xl border transition-all flex items-center justify-center ${
                       isInWishlist(product.id)
-                        ? 'bg-rose-600 text-white border-rose-600'
+                        ? 'bg-[#0D3B2E] text-white border-[#0D3B2E]'
                         : 'border-slate-200 text-slate-600 hover:bg-slate-50'
                     }`}
                   >

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Star, ShoppingCart, Heart, Scale, Check } from 'lucide-react';
 import type { Product } from '../../types/product';
@@ -84,7 +84,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
         {/* Discount Badge */}
         {discount != null && discount > 0 && (
-          <span className="absolute top-3 left-3 px-2 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-bold shadow-xs">
+          <span className="absolute top-3 left-3 px-2 py-0.5 rounded-full bg-[#0D3B2E] text-white text-[11px] font-bold shadow-xs">
             -{discount}%
           </span>
         )}
@@ -95,8 +95,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             onClick={handleWishlist}
             title={liked ? 'Bỏ yêu thích' : 'Thêm vào yêu thích'}
             className={`w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-sm border transition-all ${liked
-                ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
-                : 'bg-white/90 text-slate-600 border-slate-200 hover:text-rose-600 hover:border-rose-300'
+                ? 'bg-[#0D3B2E] text-white border-[#0D3B2E] shadow-xs'
+                : 'bg-white/90 text-slate-600 border-slate-200 hover:text-[#0D3B2E] hover:border-rose-300'
               }`}
           >
             <Heart className={`w-4 h-4 ${liked ? 'fill-white' : ''}`} />
@@ -137,7 +137,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
           <Link
             to={`/products/${product.slug}`}
-            className="font-bold text-sm text-slate-900 hover:text-rose-600 transition-colors line-clamp-2 leading-snug min-h-[40px]"
+            className="font-bold text-sm text-slate-900 hover:text-[#0D3B2E] transition-colors line-clamp-2 leading-snug min-h-[40px]"
           >
             {product.name}
           </Link>
@@ -159,7 +159,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         {/* Price + Quick Add to Cart (VIVA style) */}
         <div className="pt-2 border-t border-slate-100 flex items-end justify-between gap-2">
           <div>
-            <div className="text-base font-black text-rose-600 tabular-nums leading-tight">
+            <div className="text-base font-black text-[#0D3B2E] tabular-nums leading-tight">
               {formatCurrency(product.salePrice)}
             </div>
             {product.listPrice > product.salePrice && (
@@ -176,7 +176,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all shrink-0 shadow-xs ${addedSuccess
                 ? 'bg-emerald-600 text-white'
                 : product.inStock
-                  ? 'bg-slate-900 hover:bg-rose-600 text-white cursor-pointer'
+                  ? 'bg-slate-900 hover:bg-[#0D3B2E] text-white cursor-pointer'
                   : 'bg-slate-200 text-slate-400 cursor-not-allowed'
               }`}
           >

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo, useCallback } from 'react';
+﻿import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { SlidersHorizontal, X } from 'lucide-react';
 import { ProductCard } from '../../components/product/ProductCard';
@@ -190,13 +190,13 @@ export const ProductListPage: React.FC = () => {
                 <SlidersHorizontal className="w-4 h-4 text-slate-500" />
                 <span>Bộ lọc</span>
                 {hasActiveFilters && (
-                  <span className="w-2 h-2 rounded-full bg-rose-600"></span>
+                  <span className="w-2 h-2 rounded-full bg-[#0D3B2E]"></span>
                 )}
               </button>
 
               {keyword && (
                 <span className="text-sm font-semibold text-slate-700">
-                  Kết quả cho: <span className="text-rose-600 font-bold">"{keyword}"</span>
+                  Kết quả cho: <span className="text-[#0D3B2E] font-bold">"{keyword}"</span>
                 </span>
               )}
             </div>
@@ -219,7 +219,7 @@ export const ProductListPage: React.FC = () => {
               {keyword && (
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-800 text-xs font-medium">
                   Từ khóa: <strong>{keyword}</strong>
-                  <button onClick={() => updateParams({ keyword: null })} className="hover:text-rose-600">
+                  <button onClick={() => updateParams({ keyword: null })} className="hover:text-[#0D3B2E]">
                     <X className="w-3.5 h-3.5" />
                   </button>
                 </span>
@@ -228,7 +228,7 @@ export const ProductListPage: React.FC = () => {
               {categorySlug && (
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-800 text-xs font-medium">
                   Danh mục: <strong>{categorySlug}</strong>
-                  <button onClick={() => updateParams({ categorySlug: null })} className="hover:text-rose-600">
+                  <button onClick={() => updateParams({ categorySlug: null })} className="hover:text-[#0D3B2E]">
                     <X className="w-3.5 h-3.5" />
                   </button>
                 </span>
@@ -237,7 +237,7 @@ export const ProductListPage: React.FC = () => {
               {brandName && (
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-800 text-xs font-medium">
                   Hãng: <strong>{brandName}</strong>
-                  <button onClick={() => updateParams({ brandName: null })} className="hover:text-rose-600">
+                  <button onClick={() => updateParams({ brandName: null })} className="hover:text-[#0D3B2E]">
                     <X className="w-3.5 h-3.5" />
                   </button>
                 </span>
@@ -246,7 +246,7 @@ export const ProductListPage: React.FC = () => {
               {priceRangeKey !== 'ALL' && (
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-800 text-xs font-medium">
                   Giá: <strong>{activePriceRange.label}</strong>
-                  <button onClick={() => updateParams({ priceRange: null })} className="hover:text-rose-600">
+                  <button onClick={() => updateParams({ priceRange: null })} className="hover:text-[#0D3B2E]">
                     <X className="w-3.5 h-3.5" />
                   </button>
                 </span>
@@ -255,7 +255,7 @@ export const ProductListPage: React.FC = () => {
               {useCase && (
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-800 text-xs font-medium">
                   Nhu cầu: <strong>{useCase}</strong>
-                  <button onClick={() => updateParams({ useCase: null })} className="hover:text-rose-600">
+                  <button onClick={() => updateParams({ useCase: null })} className="hover:text-[#0D3B2E]">
                     <X className="w-3.5 h-3.5" />
                   </button>
                 </span>
@@ -264,7 +264,7 @@ export const ProductListPage: React.FC = () => {
               {onlyInStock && (
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-medium border border-emerald-200">
                   Chỉ còn hàng
-                  <button onClick={() => updateParams({ inStock: null })} className="hover:text-rose-600">
+                  <button onClick={() => updateParams({ inStock: null })} className="hover:text-[#0D3B2E]">
                     <X className="w-3.5 h-3.5" />
                   </button>
                 </span>
@@ -272,7 +272,7 @@ export const ProductListPage: React.FC = () => {
 
               <button
                 onClick={handleResetFilters}
-                className="text-xs text-rose-600 hover:text-rose-700 font-semibold underline ml-1 cursor-pointer"
+                className="text-xs text-[#0D3B2E] hover:text-[#0D3B2E] font-semibold underline ml-1 cursor-pointer"
               >
                 Xóa tất cả lọc
               </button>
@@ -374,7 +374,7 @@ export const ProductListPage: React.FC = () => {
 
             <button
               onClick={() => setMobileFilterOpen(false)}
-              className="mt-6 w-full py-3 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold text-sm"
+              className="mt-6 w-full py-3 bg-[#0D3B2E] hover:bg-[#145341] text-white rounded-xl font-bold text-sm"
             >
               Xem kết quả ({totalElements})
             </button>
