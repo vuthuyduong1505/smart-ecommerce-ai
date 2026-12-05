@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -64,10 +64,10 @@ export const AdminLayout: React.FC = () => {
               <Link
                 key={item.path}
                 to={item.path}
-                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
+                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs transition-all ${
                   active
-                    ? 'bg-[#0D3B2E] text-white shadow-sm'
-                    : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                    ? 'bg-[#DCE8D8] text-[#0D3B2E] font-bold shadow-sm'
+                    : 'text-emerald-100/80 font-semibold hover:bg-white/10 hover:text-white'
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
@@ -146,7 +146,7 @@ export const AdminLayout: React.FC = () => {
           })}
         </div>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        <main className="flex-1 p-4 sm:px-6 sm:pt-4 sm:pb-6 max-w-7xl w-full mx-auto">
           <Outlet />
         </main>
       </div>

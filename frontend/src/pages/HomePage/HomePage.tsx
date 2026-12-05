@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -8,9 +8,6 @@ import {
   HardDrive,
   Keyboard,
   LayoutGrid,
-  Star,
-  CheckCircle2,
-  Mail,
   Truck,
   RotateCcw,
   ShieldCheck,
@@ -24,6 +21,7 @@ import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 import { ErrorState } from '../../components/common/ErrorState';
 import { productService } from '../../services/productService';
 import { brandService } from '../../services/brandService';
+import { useAuth } from '../../contexts/AuthContext';
 import type { Product } from '../../types/product';
 import type { Brand } from '../../types/brand';
 
@@ -38,30 +36,11 @@ const TECH_CATEGORY_STRIP = [
   { label: 'Xem tất cả', slug: '', icon: LayoutGrid, bg: 'bg-slate-900 text-white' },
 ];
 
-const TESTIMONIALS = [
-  {
-    name: 'Minh Tuấn N.',
-    role: 'Software Engineer',
-    quote: 'Mua ThinkPad X1 Carbon tại SMARTLAP giao hàng cực nhanh, thông số cấu hình rõ ràng đúng thực tế.',
-  },
-  {
-    name: 'Thùy Dương V.',
-    role: 'UI/UX Designer',
-    quote: 'Màn hình Dell UltraSharp 4K và Asus ROG Zephyrus OLED đóng gói cẩn thận, bảo hành chuẩn hãng.',
-  },
-  {
-    name: 'Hoàng Nam P.',
-    role: 'AI Researcher',
-    quote: 'Build PC RTX 4080 Super và nâng cấp SSD NVMe Samsung 990 Pro rất ưng ý, giá tốt hơn thị trường.',
-  },
-];
-
 export const HomePage: React.FC = () => {
+  const { isAuthenticated } = useAuth();
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
   const [newArrivals, setNewArrivals] = useState<Product[]>([]);
   const [brands, setBrands] = useState<Brand[]>([]);
-  const [newsletterEmail, setNewsletterEmail] = useState('');
-  const [subscribed, setSubscribed] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -90,13 +69,7 @@ export const HomePage: React.FC = () => {
     loadData();
   }, []);
 
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newsletterEmail.trim()) return;
-    setSubscribed(true);
-    setNewsletterEmail('');
-    setTimeout(() => setSubscribed(false), 4000);
-  };
+
 
   return (
     <div className="space-y-14 pb-6">
@@ -132,7 +105,36 @@ export const HomePage: React.FC = () => {
 
       {!loading && !error && (
         <>
-          {/* 3. Top Picks For You */}
+          {/* 3a. Có Thể Bạn Sẽ Thích (Only when logged in, placed before Sản Phẩm Nổi Bật) */}
+          {isAuthenticated && newArrivals.length > 0 && (
+            <section>
+              <div className="flex items-center justify-between mb-6">
+                <div>
+                  <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                    Có Thể Bạn Sẽ Thích
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                    Gợi ý sản phẩm phù hợp với nhu cầu của bạn
+                  </p>
+                </div>
+                <Link
+                  to="/products"
+                  className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#0D3B2E] hover:text-[#0D3B2E]"
+                >
+                  <span>Xem tất cả</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+                {newArrivals.slice(0, 5).map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* 3b. Top Picks For You */}
           <section>
             <div className="flex items-center justify-between mb-6">
               <div>
@@ -210,8 +212,8 @@ export const HomePage: React.FC = () => {
             </Link>
           </section>
 
-          {/* 5. New Arrivals */}
-          {newArrivals.length > 0 && (
+          {/* 5. New Arrivals (Only for guests) */}
+          {!isAuthenticated && newArrivals.length > 0 && (
             <section>
               <div className="flex items-center justify-between mb-6">
                 <div>
@@ -238,100 +240,52 @@ export const HomePage: React.FC = () => {
             </section>
           )}
 
-          {/* 6. Brands Strip */}
+          {/* 6. Brands Strip (VIVA #0D3B2E elevated showcase) */}
           {brands.length > 0 && (
-            <section className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-2xs">
-              <div className="flex items-center justify-between mb-5">
-                <h2 className="text-lg sm:text-xl font-black text-slate-900">Thương Hiệu Chính Hãng</h2>
-                <Link to="/products" className="text-xs font-bold text-[#0D3B2E] hover:underline">
-                  Tất cả hãng →
+            <section className="rounded-2xl bg-[#0D3B2E] text-white p-4 sm:p-5 shadow-lg border border-emerald-950">
+              <div className="flex items-center justify-between gap-4 mb-3.5">
+                <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
+                  Thương Hiệu Chính Hãng
+                </h2>
+                <Link
+                  to="/products"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#DCE8D8] hover:bg-white text-[#0D3B2E] text-xs font-bold transition-colors shrink-0"
+                >
+                  <span>Xem tất cả hãng</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
-              <div className="flex flex-wrap gap-2.5">
-                {brands.map((b) => (
-                  <Link
-                    key={b.id}
-                    to={`/products?brandName=${encodeURIComponent(b.name)}`}
-                    className="px-4 py-2 rounded-xl bg-slate-50 hover:bg-slate-900 hover:text-white border border-slate-200 text-xs font-bold text-slate-700 transition-colors"
-                  >
-                    {b.name}
-                  </Link>
-                ))}
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
+                {brands.slice(0, 8).map((b) => {
+                  const slug = b.name.toLowerCase().replace(/[^a-z0-9]/g, '');
+                  const logoSrc = `https://cdn.simpleicons.org/${slug}`;
+                  return (
+                    <Link
+                      key={b.id}
+                      to={`/products?brandName=${encodeURIComponent(b.name)}`}
+                      className="group rounded-xl bg-white hover:bg-[#DCE8D8] px-3 py-3.5 flex flex-col items-center justify-center gap-2 transition-all duration-200 shadow-sm"
+                    >
+                      <div className="h-7 w-full flex items-center justify-center">
+                        <img
+                          src={logoSrc}
+                          alt={b.name}
+                          loading="lazy"
+                          className="max-h-6 w-auto max-w-[72px] object-contain transition-transform duration-200 group-hover:scale-105"
+                          onError={(e) => {
+                            (e.currentTarget as HTMLImageElement).style.display = 'none';
+                          }}
+                        />
+                      </div>
+                      <span className="text-[11px] font-bold text-[#0D3B2E] whitespace-nowrap">
+                        {b.name}
+                      </span>
+                    </Link>
+                  );
+                })}
               </div>
             </section>
           )}
-
-          {/* 7. Customer Testimonials (VIVA style) */}
-          <section>
-            <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
-              <h2 className="text-xl sm:text-2xl font-black text-slate-900">
-                Khách Hàng Tin Tưởng SMARTLAP
-              </h2>
-              <div className="flex items-center gap-2 text-xs font-bold text-slate-700 bg-white px-3.5 py-2 rounded-xl border border-slate-200">
-                <span className="text-[#0D3B2E]">4.9/5</span>
-                <div className="flex text-amber-400">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="w-3.5 h-3.5 fill-amber-400" />
-                  ))}
-                </div>
-                <span className="text-slate-400 font-normal">Đánh giá trung bình</span>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              {TESTIMONIALS.map((t) => (
-                <div key={t.name} className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-                        {t.name}
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-                      </p>
-                      <p className="text-[11px] text-slate-400">{t.role}</p>
-                    </div>
-                    <div className="flex text-amber-400">
-                      {[...Array(5)].map((_, i) => (
-                        <Star key={i} className="w-3.5 h-3.5 fill-amber-400" />
-                      ))}
-                    </div>
-                  </div>
-                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">"{t.quote}"</p>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* 8. Newsletter Banner (VIVA #0D3B2E style) */}
-          <section className="rounded-3xl bg-[#0D3B2E] text-white p-8 sm:p-10 flex flex-col lg:flex-row items-center justify-between gap-6 shadow-lg">
-            <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-white/10 flex items-center justify-center text-[#DCE8D8] shrink-0">
-                <Mail className="w-7 h-7" />
-              </div>
-              <div>
-                <h3 className="text-lg sm:text-xl font-black">Nhận Tin Khuyến Mãi Công Nghệ</h3>
-                <p className="text-xs sm:text-sm text-slate-300 mt-1">
-                  Cập nhật nhanh ưu đãi giảm giá laptop, PC & linh kiện mới nhất hàng tuần.
-                </p>
-              </div>
-            </div>
-
-            <form onSubmit={handleSubscribe} className="w-full lg:w-auto flex flex-col sm:flex-row gap-2.5 min-w-[300px] sm:min-w-[400px]">
-              <input
-                type="email"
-                required
-                value={newsletterEmail}
-                onChange={(e) => setNewsletterEmail(e.target.value)}
-                placeholder="Nhập địa chỉ email của bạn..."
-                className="flex-1 px-4 py-3 rounded-xl bg-white text-slate-900 text-sm outline-hidden"
-              />
-              <button
-                type="submit"
-                className="px-6 py-3 rounded-xl bg-[#DCE8D8] hover:bg-white text-[#0D3B2E] text-sm font-bold transition-colors shrink-0"
-              >
-                {subscribed ? 'Đã đăng ký!' : 'Đăng ký'}
-              </button>
-            </form>
-          </section>
 
           {/* 9. 4 Service Guarantees Strip */}
           <section className="grid grid-cols-2 lg:grid-cols-4 gap-4 pt-2">

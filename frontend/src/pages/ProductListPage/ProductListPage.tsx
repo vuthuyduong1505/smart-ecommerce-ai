@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState, useMemo, useCallback } from 'react';
+import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { SlidersHorizontal, X } from 'lucide-react';
 import { ProductCard } from '../../components/product/ProductCard';
@@ -84,10 +84,21 @@ export const ProductListPage: React.FC = () => {
         sortDirection,
       };
 
-      const res = await productService.getProducts(filterParams);
-      setProducts(res.content);
-      setTotalElements(res.totalElements);
-      setTotalPages(res.totalPages);
+      if (categorySlug === 'laptop') {
+        const [gamingRes, officeRes] = await Promise.all([
+          productService.getProducts({ ...filterParams, categorySlug: 'laptop-gaming', page: 0, size: 50 }),
+          productService.getProducts({ ...filterParams, categorySlug: 'laptop-van-phong', page: 0, size: 50 }),
+        ]);
+        const merged = [...gamingRes.content, ...officeRes.content];
+        setProducts(merged);
+        setTotalElements(merged.length);
+        setTotalPages(1);
+      } else {
+        const res = await productService.getProducts(filterParams);
+        setProducts(res.content);
+        setTotalElements(res.totalElements);
+        setTotalPages(res.totalPages);
+      }
     } catch (err: any) {
       setError(err.message || 'Không thể tải danh sách sản phẩm');
     } finally {

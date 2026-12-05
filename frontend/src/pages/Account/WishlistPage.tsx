@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, ShoppingCart, Trash2, Star, Laptop } from 'lucide-react';
 import { useWishlist } from '../../contexts/WishlistContext';
@@ -7,8 +7,8 @@ import { formatCurrency, calculateDiscountPercent } from '../../utils/formatters
 import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 
 export const WishlistPage: React.FC = () => {
-  const { wishlist, loading, toggleWishlist, removeItems, moveToCart } = useWishlist();
-  const { refreshCart, addToCart } = useCart();
+  const { wishlist, loading, toggleWishlist, removeItems } = useWishlist();
+  const { addToCart } = useCart();
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
 
@@ -28,8 +28,9 @@ export const WishlistPage: React.FC = () => {
     if (selectedIds.length === 0) return;
     setBusy(true);
     try {
-      await moveToCart(selectedIds);
-      await refreshCart();
+      for (const pid of selectedIds) {
+        await addToCart(pid, 1);
+      }
       setSelectedIds([]);
     } finally {
       setBusy(false);
@@ -80,7 +81,7 @@ export const WishlistPage: React.FC = () => {
                 type="checkbox"
                 checked={allSelected}
                 onChange={toggleSelectAll}
-                className="w-4 h-4 accent-slate-900 rounded"
+                className="w-4 h-4 accent-[#0D3B2E] rounded"
               />
               <span>Chọn tất cả ({selectedIds.length}/{items.length})</span>
             </label>
@@ -89,7 +90,7 @@ export const WishlistPage: React.FC = () => {
               <button
                 onClick={handleBulkAddToCart}
                 disabled={selectedIds.length === 0 || busy}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-[#0D3B2E] disabled:opacity-40 text-white text-xs font-bold transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#0D3B2E] hover:bg-[#145341] disabled:opacity-40 text-white text-xs font-bold transition-colors"
               >
                 <ShoppingCart className="w-3.5 h-3.5" /> Thêm vào giỏ
               </button>
@@ -114,7 +115,7 @@ export const WishlistPage: React.FC = () => {
                       type="checkbox"
                       checked={selectedIds.includes(product.id)}
                       onChange={() => toggleOne(product.id)}
-                      className="w-4 h-4 accent-slate-900 rounded shrink-0"
+                      className="w-4 h-4 accent-[#0D3B2E] rounded shrink-0"
                     />
                     <Link to={`/products/${product.slug}`} className="w-16 h-16 rounded-xl bg-slate-50 border border-slate-200 p-1.5 shrink-0">
                       <img
@@ -141,24 +142,28 @@ export const WishlistPage: React.FC = () => {
                   </div>
 
                   <div className="flex items-center gap-4">
-                    <div className="text-right">
-                      <div className="text-sm font-black text-[#0D3B2E] tabular-nums">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm sm:text-base font-black text-red-600 tabular-nums">
                         {formatCurrency(product.salePrice)}
-                      </div>
+                      </span>
                       {discount != null && discount > 0 && (
-                        <div className="text-[11px] text-slate-400 line-through tabular-nums">
-                          {formatCurrency(product.listPrice)}
-                        </div>
+                        <>
+                          <span className="text-xs text-slate-400 line-through tabular-nums">
+                            {formatCurrency(product.listPrice)}
+                          </span>
+                          <span className="px-1.5 py-0.5 rounded bg-red-50 text-red-600 text-[10px] font-bold">
+                            -{discount}%
+                          </span>
+                        </>
                       )}
                     </div>
 
                     <button
                       onClick={async () => {
                         await addToCart(product.id, 1);
-                        await toggleWishlist(product.id);
                       }}
                       disabled={!product.inStock}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-[#0D3B2E] disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-bold transition-colors"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0D3B2E] hover:bg-[#145341] disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-bold transition-colors"
                     >
                       <ShoppingCart className="w-3.5 h-3.5" /> Thêm vào giỏ
                     </button>

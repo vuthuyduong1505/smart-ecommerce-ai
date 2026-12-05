@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import {
   Plus,
   Search,
@@ -25,8 +25,7 @@ import { Pagination } from '../../components/common/Pagination';
 const STATUS_TABS = [
   { key: '', label: 'Tất cả' },
   { key: 'ACTIVE', label: 'Đang bán' },
-  { key: 'DRAFT', label: 'Nháp' },
-  { key: 'ARCHIVED', label: 'Đã lưu trữ' },
+  { key: 'ARCHIVED', label: 'Đã ẩn' },
 ];
 
 export const AdminProductsPage: React.FC = () => {
@@ -58,25 +57,60 @@ export const AdminProductsPage: React.FC = () => {
   const [formStock, setFormStock] = useState('10');
   const [formThumb, setFormThumb] = useState('/images/products/laptop-ultrabook.jpg');
   const [formShortDesc, setFormShortDesc] = useState('');
+  const [formDescription, setFormDescription] = useState('');
   const [formStatus, setFormStatus] = useState('ACTIVE');
+  const [formCpu, setFormCpu] = useState('');
+  const [formCpuCores, setFormCpuCores] = useState('');
+  const [formGpu, setFormGpu] = useState('');
+  const [formGpuVram, setFormGpuVram] = useState('');
+  const [formRam, setFormRam] = useState('');
+  const [formRamType, setFormRamType] = useState('');
+  const [formStorage, setFormStorage] = useState('');
+  const [formStorageType, setFormStorageType] = useState('');
+  const [formDisplaySize, setFormDisplaySize] = useState('');
+  const [formDisplayRes, setFormDisplayRes] = useState('');
+  const [formRefreshRate, setFormRefreshRate] = useState('');
+  const [formWeight, setFormWeight] = useState('');
+  const [stockFilter, setStockFilter] = useState<'ALL' | 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK'>('ALL');
 
   const fetchAll = useCallback(async () => {
     try {
       setLoading(true);
-      const [prodRes, sumRes] = await Promise.all([
-        productService.getProducts({
-          keyword: keyword.trim() || undefined,
-          status: statusTab || undefined,
-          categorySlug: categoryFilter || undefined,
-          page,
-          size: 10,
-          sortBy: 'createdAt',
-          sortDirection: 'DESC',
-        }),
+      const baseParams = {
+        keyword: keyword.trim() || undefined,
+        categorySlug: categoryFilter === 'laptop' ? undefined : categoryFilter || undefined,
+        sortBy: 'createdAt',
+        sortDirection: 'DESC' as const,
+      };
+
+      const [sumRes, ...prodResponses] = await Promise.all([
         adminService.getDashboardSummary(),
+        ...(statusTab === 'ACTIVE'
+          ? [productService.getProducts({ ...baseParams, status: 'ACTIVE', page, size: 10 })]
+          : statusTab === 'ARCHIVED'
+          ? [
+              productService.getProducts({ ...baseParams, status: 'ARCHIVED', page: 0, size: 50 }),
+              productService.getProducts({ ...baseParams, status: 'DRAFT', page: 0, size: 50 }),
+            ]
+          : [
+              productService.getProducts({ ...baseParams, status: 'ACTIVE', page: 0, size: 50 }),
+              productService.getProducts({ ...baseParams, status: 'ARCHIVED', page: 0, size: 50 }),
+              productService.getProducts({ ...baseParams, status: 'DRAFT', page: 0, size: 50 }),
+            ]),
       ]);
-      setProducts(prodRes.content);
-      setTotalPages(prodRes.totalPages);
+
+      if (statusTab === 'ACTIVE' && categoryFilter !== 'laptop') {
+        const res = prodResponses[0];
+        setProducts(res.content);
+        setTotalPages(res.totalPages);
+      } else {
+        let merged = prodResponses.flatMap((r) => r.content);
+        if (categoryFilter === 'laptop') {
+          merged = merged.filter((p) => p.categorySlug?.startsWith('laptop'));
+        }
+        setProducts(merged.slice(page * 10, (page + 1) * 10));
+        setTotalPages(Math.max(1, Math.ceil(merged.length / 10)));
+      }
       setSummary(sumRes);
     } catch {
       // silent
@@ -111,7 +145,20 @@ export const AdminProductsPage: React.FC = () => {
     setFormStock('10');
     setFormThumb('/images/products/laptop-ultrabook.jpg');
     setFormShortDesc('');
+    setFormDescription('');
     setFormStatus('ACTIVE');
+    setFormCpu('');
+    setFormCpuCores('');
+    setFormGpu('');
+    setFormGpuVram('');
+    setFormRam('');
+    setFormRamType('');
+    setFormStorage('');
+    setFormStorageType('');
+    setFormDisplaySize('');
+    setFormDisplayRes('');
+    setFormRefreshRate('');
+    setFormWeight('');
     setModalOpen(true);
   };
 
@@ -128,7 +175,20 @@ export const AdminProductsPage: React.FC = () => {
     setFormStock(String(p.inventory?.quantity ?? 0));
     setFormThumb(p.thumbnailUrl || '/images/products/laptop-ultrabook.jpg');
     setFormShortDesc(p.shortDescription || '');
+    setFormDescription(p.description || '');
     setFormStatus(p.status);
+    setFormCpu(p.attributes?.cpu?.model || '');
+    setFormCpuCores(p.attributes?.cpu?.cores ? String(p.attributes.cpu.cores) : '');
+    setFormGpu(p.attributes?.gpu?.model || '');
+    setFormGpuVram(p.attributes?.gpu?.vramGb ? String(p.attributes.gpu.vramGb) : '');
+    setFormRam(p.attributes?.ram?.capacityGb ? String(p.attributes.ram.capacityGb) : '');
+    setFormRamType(p.attributes?.ram?.ramType || '');
+    setFormStorage(p.attributes?.storage?.capacityGb ? String(p.attributes.storage.capacityGb) : '');
+    setFormStorageType(p.attributes?.storage?.storageType || '');
+    setFormDisplaySize(p.attributes?.display?.sizeInches ? String(p.attributes.display.sizeInches) : '');
+    setFormDisplayRes(p.attributes?.display?.resolution || '');
+    setFormRefreshRate(p.attributes?.display?.refreshRateHz ? String(p.attributes.display.refreshRateHz) : '');
+    setFormWeight(p.attributes?.physical?.weightKg ? String(p.attributes.physical.weightKg) : '');
     setModalOpen(true);
   };
 
@@ -137,18 +197,48 @@ export const AdminProductsPage: React.FC = () => {
     setFormError(null);
     try {
       setSaving(true);
-      const selectedCat = categories.find((c) => c.id === formCategoryId);
-      const isLaptop = selectedCat?.slug?.includes('laptop');
-      const baseAttributes = editingProduct?.attributes || (isLaptop
-        ? {
-            cpu: { model: 'Intel Core Ultra 7 155H', cores: 16 },
-            gpu: { model: 'Intel Arc Graphics', vramGb: 0 },
-            ram: { capacityGb: 16, ramType: 'LPDDR5X' },
-            storage: { capacityGb: 512, storageType: 'SSD NVMe Gen4' },
-            display: { sizeInches: 14.0, resolution: 'FHD+', refreshRateHz: 60 },
-            useCases: ['OFFICE'],
-          }
-        : { useCases: ['OFFICE'] });
+      const baseAttributes: Record<string, any> = {
+        ...(editingProduct?.attributes || {}),
+        useCases: editingProduct?.attributes?.useCases || ['OFFICE'],
+      };
+      if (formCpu.trim() || formCpuCores.trim()) {
+        baseAttributes.cpu = {
+          ...(formCpu.trim() ? { model: formCpu.trim() } : {}),
+          ...(formCpuCores.trim() ? { cores: Number(formCpuCores) } : {}),
+        };
+      } else delete baseAttributes.cpu;
+
+      if (formGpu.trim() || formGpuVram.trim()) {
+        baseAttributes.gpu = {
+          ...(formGpu.trim() ? { model: formGpu.trim() } : {}),
+          ...(formGpuVram.trim() ? { vramGb: Number(formGpuVram) } : {}),
+        };
+      } else delete baseAttributes.gpu;
+
+      if (formRam.trim() || formRamType.trim()) {
+        baseAttributes.ram = {
+          ...(formRam.trim() ? { capacityGb: Number(formRam) } : {}),
+          ...(formRamType.trim() ? { ramType: formRamType.trim() } : {}),
+        };
+      } else delete baseAttributes.ram;
+      if (formStorage.trim() || formStorageType.trim()) {
+        baseAttributes.storage = {
+          ...(baseAttributes.storage || {}),
+          ...(formStorage.trim() ? { capacityGb: Number(formStorage) } : {}),
+          ...(formStorageType.trim() ? { storageType: formStorageType.trim() } : {}),
+        };
+      }
+      if (formDisplaySize.trim() || formDisplayRes.trim() || formRefreshRate.trim()) {
+        baseAttributes.display = {
+          ...(baseAttributes.display || {}),
+          ...(formDisplaySize.trim() ? { sizeInches: Number(formDisplaySize) } : {}),
+          ...(formDisplayRes.trim() ? { resolution: formDisplayRes.trim() } : {}),
+          ...(formRefreshRate.trim() ? { refreshRateHz: Number(formRefreshRate) } : {}),
+        };
+      }
+      if (formWeight.trim()) {
+        baseAttributes.physical = { ...(baseAttributes.physical || {}), weightKg: Number(formWeight) };
+      }
 
       if (editingProduct) {
         await adminService.updateProduct(editingProduct.id, {
@@ -166,13 +256,14 @@ export const AdminProductsPage: React.FC = () => {
           thumbnailUrl: formThumb.trim(),
           images: [formThumb.trim()],
           shortDescription: formShortDesc.trim(),
+          description: formDescription.trim(),
           attributes: baseAttributes,
         });
       } else {
         await adminService.createProduct({
           sku: formSku.trim().toUpperCase(),
           name: formName.trim(),
-          slug: formSlug.trim().toLowerCase(),
+          slug: formSlug.trim() || formName.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''),
           categoryId: formCategoryId,
           brandId: formBrandId,
           listPrice: Number(formListPrice),
@@ -182,6 +273,7 @@ export const AdminProductsPage: React.FC = () => {
           thumbnailUrl: formThumb.trim(),
           images: [formThumb.trim()],
           shortDescription: formShortDesc.trim(),
+          description: formDescription.trim(),
           attributes: baseAttributes,
         });
       }
@@ -194,15 +286,6 @@ export const AdminProductsPage: React.FC = () => {
     }
   };
 
-  const handleToggleStatus = async (p: Product) => {
-    const nextStatus = p.status === 'ACTIVE' ? 'DRAFT' : 'ACTIVE';
-    try {
-      await adminService.updateProductStatus(p.id, nextStatus);
-      fetchAll();
-    } catch (err: any) {
-      alert(err.message || 'Không thể đổi trạng thái');
-    }
-  };
 
   const handleDelete = async (p: Product) => {
     if (!window.confirm(`Bạn có chắc muốn lưu trữ/ẩn sản phẩm "${p.name}"?`)) return;
@@ -232,43 +315,123 @@ export const AdminProductsPage: React.FC = () => {
         </button>
       </div>
 
-      {/* 5 KPI Cards (VIVA style) */}
+      {/* 5 KPI Cards (VIVA style - clickable to filter) */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-        <div className="bg-white rounded-2xl border border-slate-200 p-3.5 flex items-center gap-3">
+        <button
+          type="button"
+          onClick={() => {
+            setStatusTab('');
+            setStockFilter('ALL');
+            setPage(0);
+          }}
+          className={`text-left bg-white rounded-2xl border p-3.5 flex items-center gap-3 transition-all cursor-pointer hover:shadow-md ${
+            statusTab === '' && stockFilter === 'ALL' ? 'border-[#0D3B2E] ring-2 ring-[#0D3B2E]/15' : 'border-slate-200'
+          }`}
+        >
           <Package className="w-5 h-5 text-slate-700" />
           <div>
             <p className="text-[11px] text-slate-500 font-semibold">Tổng SP</p>
             <p className="text-lg font-black text-slate-900">{summary?.totalProducts ?? 0}</p>
           </div>
-        </div>
-        <div className="bg-emerald-50/70 rounded-2xl border border-emerald-200/70 p-3.5 flex items-center gap-3">
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setStatusTab('');
+            setStockFilter('IN_STOCK');
+            setPage(0);
+          }}
+          className={`text-left bg-emerald-50/70 rounded-2xl border p-3.5 flex items-center gap-3 transition-all cursor-pointer hover:shadow-md ${
+            stockFilter === 'IN_STOCK' ? 'border-emerald-600 ring-2 ring-emerald-600/20' : 'border-emerald-200/70'
+          }`}
+        >
           <CheckCircle2 className="w-5 h-5 text-emerald-600" />
           <div>
             <p className="text-[11px] text-emerald-700 font-semibold">Còn hàng</p>
             <p className="text-lg font-black text-emerald-900">{summary?.inStockProducts ?? 0}</p>
           </div>
-        </div>
-        <div className="bg-amber-50/70 rounded-2xl border border-amber-200/70 p-3.5 flex items-center gap-3">
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setStatusTab('');
+            setStockFilter('LOW_STOCK');
+            setPage(0);
+          }}
+          className={`text-left bg-amber-50/70 rounded-2xl border p-3.5 flex items-center gap-3 transition-all cursor-pointer hover:shadow-md ${
+            stockFilter === 'LOW_STOCK' ? 'border-amber-600 ring-2 ring-amber-600/20' : 'border-amber-200/70'
+          }`}
+        >
           <AlertTriangle className="w-5 h-5 text-amber-600" />
           <div>
             <p className="text-[11px] text-amber-700 font-semibold">Sắp hết</p>
             <p className="text-lg font-black text-amber-900">{summary?.lowStockProducts ?? 0}</p>
           </div>
-        </div>
-        <div className="bg-[#E6EFE3]/70 rounded-2xl border border-emerald-200/70 p-3.5 flex items-center gap-3">
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setStatusTab('');
+            setStockFilter('OUT_OF_STOCK');
+            setPage(0);
+          }}
+          className={`text-left bg-[#E6EFE3]/70 rounded-2xl border p-3.5 flex items-center gap-3 transition-all cursor-pointer hover:shadow-md ${
+            stockFilter === 'OUT_OF_STOCK' ? 'border-[#0D3B2E] ring-2 ring-[#0D3B2E]/20' : 'border-emerald-200/70'
+          }`}
+        >
           <XCircle className="w-5 h-5 text-[#0D3B2E]" />
           <div>
             <p className="text-[11px] text-[#0D3B2E] font-semibold">Hết hàng</p>
-            <p className="text-lg font-black text-rose-900">{summary?.outOfStockProducts ?? 0}</p>
+            <p className="text-lg font-black text-[#0D3B2E]">{summary?.outOfStockProducts ?? 0}</p>
           </div>
-        </div>
-        <div className="bg-slate-100 rounded-2xl border border-slate-200 p-3.5 flex items-center gap-3">
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setStatusTab('ARCHIVED');
+            setStockFilter('ALL');
+            setPage(0);
+          }}
+          className={`text-left bg-slate-100 rounded-2xl border p-3.5 flex items-center gap-3 transition-all cursor-pointer hover:shadow-md ${
+            statusTab === 'ARCHIVED' ? 'border-slate-700 ring-2 ring-slate-700/15' : 'border-slate-200'
+          }`}
+        >
           <Archive className="w-5 h-5 text-slate-600" />
           <div>
-            <p className="text-[11px] text-slate-600 font-semibold">Đã ẩn/Nháp</p>
+            <p className="text-[11px] text-slate-600 font-semibold">Đã ẩn</p>
             <p className="text-lg font-black text-slate-800">{summary?.inactiveProducts ?? 0}</p>
           </div>
+        </button>
+      </div>
+
+      {/* Search & Category Filter (Above Table Card) */}
+      <div className="flex flex-wrap items-center gap-2.5">
+        <div className="relative w-full sm:w-64">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={keyword}
+            onChange={(e) => {
+              setKeyword(e.target.value);
+              setPage(0);
+            }}
+            placeholder="Tìm theo tên sản phẩm, mã SP..."
+            className="w-full pl-9 pr-4 py-2 rounded-xl bg-white border border-slate-200 text-xs focus:border-[#0D3B2E] outline-hidden shadow-2xs"
+          />
         </div>
+        <select
+          value={categoryFilter}
+          onChange={(e) => {
+            setCategoryFilter(e.target.value);
+            setPage(0);
+          }}
+          className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 outline-hidden shadow-2xs"
+        >
+          <option value="">Tất cả danh mục</option>
+          {categories.map((c) => (
+            <option key={c.id} value={c.slug}>{c.name}</option>
+          ))}
+        </select>
       </div>
 
       {/* Main Card */}
@@ -280,47 +443,18 @@ export const AdminProductsPage: React.FC = () => {
               key={t.key}
               onClick={() => {
                 setStatusTab(t.key);
+                setStockFilter('ALL');
                 setPage(0);
               }}
               className={`pb-3 text-xs font-bold border-b-2 transition-colors whitespace-nowrap ${
-                statusTab === t.key
-                  ? 'border-slate-900 text-slate-900'
+                statusTab === t.key && stockFilter === 'ALL'
+                  ? 'border-[#0D3B2E] text-[#0D3B2E]'
                   : 'border-transparent text-slate-400 hover:text-slate-700'
               }`}
             >
               {t.label}
             </button>
           ))}
-        </div>
-
-        {/* Search & Filters */}
-        <div className="p-4 flex flex-col sm:flex-row gap-3 border-b border-slate-100">
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={keyword}
-              onChange={(e) => {
-                setKeyword(e.target.value);
-                setPage(0);
-              }}
-              placeholder="Tìm theo tên sản phẩm, mã SKU..."
-              className="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:border-[#0D3B2E] outline-hidden"
-            />
-          </div>
-          <select
-            value={categoryFilter}
-            onChange={(e) => {
-              setCategoryFilter(e.target.value);
-              setPage(0);
-            }}
-            className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 outline-hidden"
-          >
-            <option value="">Tất cả danh mục</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.slug}>{c.name}</option>
-            ))}
-          </select>
         </div>
 
         {/* Table */}
@@ -334,7 +468,7 @@ export const AdminProductsPage: React.FC = () => {
               <thead>
                 <tr className="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                   <th className="py-3.5 px-4">Sản phẩm</th>
-                  <th className="py-3.5 px-4">SKU</th>
+                  <th className="py-3.5 px-4">Mã SP</th>
                   <th className="py-3.5 px-4">Danh mục</th>
                   <th className="py-3.5 px-4 text-right">Giá bán</th>
                   <th className="py-3.5 px-4 text-center">Tồn kho</th>
@@ -343,7 +477,15 @@ export const AdminProductsPage: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-xs">
-                {products.map((p) => {
+                {products
+                  .filter((p) => {
+                    const avail = p.inventory?.availableStock ?? 0;
+                    if (stockFilter === 'IN_STOCK') return avail > 5;
+                    if (stockFilter === 'LOW_STOCK') return avail > 0 && avail <= 5;
+                    if (stockFilter === 'OUT_OF_STOCK') return avail <= 0;
+                    return true;
+                  })
+                  .map((p) => {
                   const avail = p.inventory?.availableStock ?? 0;
                   return (
                     <tr key={p.id} className="hover:bg-slate-50/60 transition-colors">
@@ -357,7 +499,7 @@ export const AdminProductsPage: React.FC = () => {
                           <div>
                             <p className="font-bold text-slate-900 line-clamp-1 max-w-[240px]">{p.name}</p>
                             <p className="text-[11px] text-slate-400">
-                              {p.brandName} · {p.variants?.length || 0} biến thể
+                              {p.brandName}
                             </p>
                           </div>
                         </div>
@@ -365,7 +507,17 @@ export const AdminProductsPage: React.FC = () => {
                       <td className="py-3 px-4 font-mono text-[11px] text-slate-600">{p.sku}</td>
                       <td className="py-3 px-4">
                         <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-semibold text-[11px]">
-                          {p.categorySlug}
+                          {({
+                            laptop: 'Laptop',
+                            'laptop-gaming': 'Laptop Gaming',
+                            'laptop-van-phong': 'Laptop Văn Phòng',
+                            pc: 'PC & Workstation',
+                            monitor: 'Màn Hình',
+                            components: 'Linh Kiện',
+                            accessories: 'Phụ Kiện',
+                            tablet: 'Máy Tính Bảng',
+                            phone: 'Điện Thoại',
+                          } as Record<string, string>)[p.categorySlug] || p.categorySlug}
                         </span>
                       </td>
                       <td className="py-3 px-4 text-right">
@@ -382,16 +534,19 @@ export const AdminProductsPage: React.FC = () => {
                         </span>
                       </td>
                       <td className="py-3 px-4 text-center">
-                        <button
-                          onClick={() => handleToggleStatus(p)}
-                          className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-colors ${
+                        <span
+                          className={`inline-block px-2.5 py-1 rounded-full text-[11px] font-bold ${
                             p.status === 'ACTIVE'
                               ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                               : 'bg-slate-100 text-slate-600 border border-slate-200'
                           }`}
                         >
-                          {p.status}
-                        </button>
+                          {({
+                            ACTIVE: 'Đang bán',
+                            DRAFT: 'Đã ẩn',
+                            ARCHIVED: 'Đã ẩn',
+                          } as Record<string, string>)[p.status] || p.status}
+                        </span>
                       </td>
                       <td className="py-3 px-4 text-right">
                         <div className="inline-flex items-center gap-1.5">
@@ -420,7 +575,7 @@ export const AdminProductsPage: React.FC = () => {
         )}
 
         {totalPages > 1 && (
-          <div className="p-4 border-t border-slate-100">
+          <div className="p-4 border-t border-slate-100 flex justify-center">
             <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />
           </div>
         )}
@@ -446,28 +601,16 @@ export const AdminProductsPage: React.FC = () => {
             )}
 
             <form onSubmit={handleSave} className="space-y-4 text-xs">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1">Mã SKU *</label>
-                  <input
-                    required
-                    disabled={!!editingProduct}
-                    value={formSku}
-                    onChange={(e) => setFormSku(e.target.value)}
-                    placeholder="VD: LAP-DELL-099"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 disabled:bg-slate-100"
-                  />
-                </div>
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1">Slug URL *</label>
-                  <input
-                    required
-                    value={formSlug}
-                    onChange={(e) => setFormSlug(e.target.value)}
-                    placeholder="vd-laptop-dell-moi"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200"
-                  />
-                </div>
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">Mã SP *</label>
+                <input
+                  required
+                  disabled={!!editingProduct}
+                  value={formSku}
+                  onChange={(e) => setFormSku(e.target.value)}
+                  placeholder="VD: LAP-DELL-099"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 disabled:bg-slate-100"
+                />
               </div>
 
               <div>
@@ -543,11 +686,34 @@ export const AdminProductsPage: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="font-bold text-slate-700 block mb-1">Ảnh đại diện</label>
-                  <input
-                    value={formThumb}
-                    onChange={(e) => setFormThumb(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200"
-                  />
+                  <div className="flex items-center gap-3">
+                    {formThumb && (
+                      <img
+                        src={formThumb}
+                        alt="Preview"
+                        className="w-11 h-11 rounded-xl object-contain bg-slate-50 border border-slate-200 shrink-0"
+                      />
+                    )}
+                    <label className="px-3.5 py-2 rounded-xl bg-[#E6EFE3] hover:bg-[#DCE8D8] text-[#0D3B2E] text-xs font-bold cursor-pointer shrink-0 transition-colors">
+                      Tải ảnh
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          const reader = new FileReader();
+                          reader.onload = () => {
+                            if (typeof reader.result === 'string') {
+                              setFormThumb(reader.result);
+                            }
+                          };
+                          reader.readAsDataURL(file);
+                        }}
+                      />
+                    </label>
+                  </div>
                 </div>
                 <div>
                   <label className="font-bold text-slate-700 block mb-1">Trạng thái</label>
@@ -556,22 +722,153 @@ export const AdminProductsPage: React.FC = () => {
                     onChange={(e) => setFormStatus(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl border border-slate-200"
                   >
-                    <option value="ACTIVE">ACTIVE (Đang bán)</option>
-                    <option value="DRAFT">DRAFT (Nháp)</option>
-                    <option value="ARCHIVED">ARCHIVED (Lưu trữ)</option>
+                    <option value="ACTIVE">Đang bán (ACTIVE)</option>
+                    <option value="ARCHIVED">Đã ẩn (ARCHIVED)</option>
                   </select>
                 </div>
               </div>
 
               <div>
-                <label className="font-bold text-slate-700 block mb-1">Mô tả ngắn</label>
+                <label className="font-bold text-slate-700 block mb-1">Đặc điểm nổi bật & Mô tả sản phẩm</label>
                 <textarea
-                  rows={2}
-                  value={formShortDesc}
-                  onChange={(e) => setFormShortDesc(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200"
+                  rows={3}
+                  value={formDescription}
+                  onChange={(e) => setFormDescription(e.target.value)}
+                  placeholder="Nhập mô tả chi tiết và các điểm nổi bật của sản phẩm..."
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-[#0D3B2E] outline-hidden"
                 />
               </div>
+
+              {/* Dynamic Technical Specs by Category */}
+              {(() => {
+                const catSlug = categories.find((c) => c.id === formCategoryId)?.slug || '';
+                const isComputer = catSlug.includes('laptop') || catSlug === 'pc';
+                const isMonitor = catSlug === 'monitor';
+                const isComponent = catSlug === 'components';
+                const isMobile = catSlug === 'phone' || catSlug === 'tablet';
+                return (
+                  <div className="p-4 rounded-2xl bg-[#F4F7F4] border border-emerald-200/70 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <h4 className="text-xs font-black text-[#0D3B2E] uppercase tracking-wider">
+                        Thông số kỹ thuật ({categories.find((c) => c.id === formCategoryId)?.name || 'Chung'})
+                      </h4>
+                    </div>
+
+                    {isComputer && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="text-[11px] font-bold text-slate-600 block mb-1">CPU</label>
+                          <input value={formCpu} onChange={(e) => setFormCpu(e.target.value)} placeholder="VD: Intel Core Ultra 7 155H" className="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs" />
+                        </div>
+                        <div>
+                          <label className="text-[11px] font-bold text-slate-600 block mb-1">Số nhân CPU</label>
+                          <input type="number" value={formCpuCores} onChange={(e) => setFormCpuCores(e.target.value)} placeholder="VD: 16" className="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs" />
+                        </div>
+                        <div>
+                          <label className="text-[11px] font-bold text-slate-600 block mb-1">Card đồ họa (GPU)</label>
+                          <input value={formGpu} onChange={(e) => setFormGpu(e.target.value)} placeholder="VD: RTX 4060" className="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs" />
+                        </div>
+                        <div>
+                          <label className="text-[11px] font-bold text-slate-600 block mb-1">VRAM (GB)</label>
+                          <input type="number" value={formGpuVram} onChange={(e) => setFormGpuVram(e.target.value)} placeholder="VD: 8" className="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs" />
+                        </div>
+                        <div>
+                          <label className="text-[11px] font-bold text-slate-600 block mb-1">RAM (GB)</label>
+                          <input type="number" value={formRam} onChange={(e) => setFormRam(e.target.value)} placeholder="VD: 16" className="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs" />
+                        </div>
+                        <div>
+                          <label className="text-[11px] font-bold text-slate-600 block mb-1">Chuẩn RAM</label>
+                          <input value={formRamType} onChange={(e) => setFormRamType(e.target.value)} placeholder="VD: DDR5" className="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs" />
+                        </div>
+                        <div>
+                          <label className="text-[11px] font-bold text-slate-600 block mb-1">Ổ cứng (GB)</label>
+                          <input type="number" value={formStorage} onChange={(e) => setFormStorage(e.target.value)} placeholder="VD: 512" className="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs" />
+                        </div>
+                        <div>
+                          <label className="text-[11px] font-bold text-slate-600 block mb-1">Màn hình (inch)</label>
+                          <input type="number" step="0.1" value={formDisplaySize} onChange={(e) => setFormDisplaySize(e.target.value)} placeholder="VD: 15.6" className="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs" />
+                        </div>
+                        <div>
+                          <label className="text-[11px] font-bold text-slate-600 block mb-1">Trọng lượng (kg)</label>
+                          <input type="number" step="0.1" value={formWeight} onChange={(e) => setFormWeight(e.target.value)} placeholder="VD: 1.8" className="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs" />
+                        </div>
+                      </div>
+                    )}
+
+                    {isMonitor && (
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                          <label className="text-[11px] font-bold text-slate-600 block mb-1">Kích thước (inch)</label>
+                          <input type="number" step="0.1" value={formDisplaySize} onChange={(e) => setFormDisplaySize(e.target.value)} placeholder="VD: 27" className="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs" />
+                        </div>
+                        <div>
+                          <label className="text-[11px] font-bold text-slate-600 block mb-1">Độ phân giải</label>
+                          <input value={formDisplayRes} onChange={(e) => setFormDisplayRes(e.target.value)} placeholder="VD: 4K UHD IPS" className="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs" />
+                        </div>
+                        <div>
+                          <label className="text-[11px] font-bold text-slate-600 block mb-1">Tần số quét (Hz)</label>
+                          <input type="number" value={formRefreshRate} onChange={(e) => setFormRefreshRate(e.target.value)} placeholder="VD: 144" className="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs" />
+                        </div>
+                      </div>
+                    )}
+
+                    {isComponent && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="text-[11px] font-bold text-slate-600 block mb-1">Dung lượng (GB)</label>
+                          <input type="number" value={formStorage} onChange={(e) => setFormStorage(e.target.value)} placeholder="VD: 1000" className="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs" />
+                        </div>
+                        <div>
+                          <label className="text-[11px] font-bold text-slate-600 block mb-1">Chuẩn / Loại</label>
+                          <input value={formStorageType} onChange={(e) => setFormStorageType(e.target.value)} placeholder="VD: SSD NVMe Gen4" className="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs" />
+                        </div>
+                      </div>
+                    )}
+
+                    {isMobile && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="text-[11px] font-bold text-slate-600 block mb-1">Chip / Vi xử lý</label>
+                          <input value={formCpu} onChange={(e) => setFormCpu(e.target.value)} placeholder="VD: Apple A18 Pro / Snapdragon 8 Gen 3" className="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs" />
+                        </div>
+                        <div>
+                          <label className="text-[11px] font-bold text-slate-600 block mb-1">RAM (GB)</label>
+                          <input type="number" value={formRam} onChange={(e) => setFormRam(e.target.value)} placeholder="VD: 8" className="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs" />
+                        </div>
+                        <div>
+                          <label className="text-[11px] font-bold text-slate-600 block mb-1">Bộ nhớ trong (GB)</label>
+                          <input type="number" value={formStorage} onChange={(e) => setFormStorage(e.target.value)} placeholder="VD: 256" className="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs" />
+                        </div>
+                        <div>
+                          <label className="text-[11px] font-bold text-slate-600 block mb-1">Màn hình (inch)</label>
+                          <input type="number" step="0.1" value={formDisplaySize} onChange={(e) => setFormDisplaySize(e.target.value)} placeholder="VD: 6.7 / 11" className="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs" />
+                        </div>
+                        <div>
+                          <label className="text-[11px] font-bold text-slate-600 block mb-1">Độ phân giải</label>
+                          <input value={formDisplayRes} onChange={(e) => setFormDisplayRes(e.target.value)} placeholder="VD: OLED Super Retina XDR" className="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs" />
+                        </div>
+                        <div>
+                          <label className="text-[11px] font-bold text-slate-600 block mb-1">Trọng lượng (kg)</label>
+                          <input type="number" step="0.01" value={formWeight} onChange={(e) => setFormWeight(e.target.value)} placeholder="VD: 0.22" className="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs" />
+                        </div>
+                      </div>
+                    )}
+
+                    {!isComputer && !isMonitor && !isComponent && !isMobile && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="text-[11px] font-bold text-slate-600 block mb-1">Trọng lượng (kg)</label>
+                          <input type="number" step="0.01" value={formWeight} onChange={(e) => setFormWeight(e.target.value)} placeholder="VD: 0.35" className="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs" />
+                        </div>
+                        <div>
+                          <label className="text-[11px] font-bold text-slate-600 block mb-1">Kích thước (inch)</label>
+                          <input type="number" step="0.1" value={formDisplaySize} onChange={(e) => setFormDisplaySize(e.target.value)} placeholder="VD: 11" className="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs" />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
 
               <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
                 <button

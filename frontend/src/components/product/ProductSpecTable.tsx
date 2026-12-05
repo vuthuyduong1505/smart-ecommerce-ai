@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import {
   Cpu,
   HardDrive,
@@ -6,10 +6,9 @@ import {
   Battery,
   Layers,
   Zap,
-  Tag,
+  Tag as _Tag,
 } from 'lucide-react';
 import type { LaptopAttributes } from '../../types/product';
-import { formatUseCaseLabel } from '../../utils/formatters';
 
 interface ProductSpecTableProps {
   attributes?: LaptopAttributes;
@@ -53,7 +52,11 @@ export const ProductSpecTable: React.FC<ProductSpecTableProps> = ({
         { label: 'Model GPU', value: attributes.gpu?.model },
         {
           label: 'Bộ nhớ đồ họa VRAM',
-          value: attributes.gpu?.vramGb ? `${attributes.gpu.vramGb} GB` : 'Tích hợp (Shared)',
+          value: attributes.gpu?.vramGb
+            ? `${attributes.gpu.vramGb} GB`
+            : attributes.gpu?.model
+            ? 'Tích hợp (Shared)'
+            : undefined,
         },
       ],
     },
@@ -172,27 +175,6 @@ export const ProductSpecTable: React.FC<ProductSpecTableProps> = ({
           );
         })}
 
-        {/* Nhu cầu phù hợp */}
-        {attributes.useCases && attributes.useCases.length > 0 && (
-          <div className="rounded-2xl border border-slate-200/70 p-4 sm:p-5 bg-slate-50/60">
-            <div className="flex items-center gap-2 mb-3">
-              <Tag className="w-4 h-4 text-[#0D3B2E]" />
-              <h4 className="text-sm font-bold text-slate-900">
-                Phân loại nhu cầu sử dụng tối ưu
-              </h4>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {attributes.useCases.map((uc, idx) => (
-                <span
-                  key={idx}
-                  className="px-3 py-1.5 bg-white border border-slate-200/90 rounded-xl text-xs font-bold text-slate-800 shadow-2xs"
-                >
-                  {formatUseCaseLabel(uc)}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );

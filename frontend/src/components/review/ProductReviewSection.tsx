@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   Star,
   CheckCircle,
@@ -376,7 +376,7 @@ export const ProductReviewSection: React.FC<Props> = ({ productId, productName }
                   : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
               }`}
             >
-              {st} <Star className="w-3 h-3 fill-current" />
+              {st} <Star className="w-3 h-3 text-amber-400 fill-amber-400" />
             </button>
           ))}
         </div>

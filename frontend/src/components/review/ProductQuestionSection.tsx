@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { HelpCircle, Send, ShieldCheck, MessageSquare } from 'lucide-react';
 import { questionService, type ProductQuestion } from '../../services/questionService';
@@ -86,7 +86,7 @@ export const ProductQuestionSection: React.FC<ProductQuestionSectionProps> = ({ 
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-[#0D3B2E] text-white text-xs font-bold transition-colors disabled:opacity-50 shrink-0"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#0D3B2E] hover:bg-[#145341] text-white text-xs font-bold transition-colors disabled:opacity-50 shrink-0"
             >
               <Send className="w-3.5 h-3.5" />
               <span>{submitting ? 'Đang gửi...' : 'Gửi câu hỏi'}</span>
@@ -132,7 +132,7 @@ export const ProductQuestionSection: React.FC<ProductQuestionSectionProps> = ({ 
                     <div key={ans.id} className="bg-white rounded-xl p-3 border border-slate-100">
                       <div className="flex items-center gap-1.5 mb-1">
                         <ShieldCheck className="w-3.5 h-3.5 text-[#0D3B2E]" />
-                        <span className="text-xs font-bold text-[#0D3B2E]">{ans.userFullName}</span>
+                        <span className="text-xs font-bold text-[#0D3B2E]">Quản trị viên</span>
                         <span className="text-[10px] text-slate-400">
                           · {new Date(ans.createdAt).toLocaleDateString('vi-VN')}
                         </span>

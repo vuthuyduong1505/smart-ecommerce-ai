@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Package,
@@ -6,7 +6,7 @@ import {
   MapPin,
   Bell,
   ArrowRight,
-  User as UserIcon,
+  User as _UserIcon,
   Edit2,
 } from 'lucide-react';
 import { authService, type UserOverviewResponse } from '../../services/authService';
@@ -121,45 +121,6 @@ export const AccountOverviewPage: React.FC = () => {
         )}
       </div>
 
-      {/* Account Details & Default Address */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs space-y-3">
-          <h3 className="text-sm font-black text-slate-900 flex items-center gap-2">
-            <UserIcon className="w-4 h-4 text-[#0D3B2E]" /> Thông Tin Cá Nhân
-          </h3>
-          <div className="text-xs space-y-1.5 text-slate-600">
-            <p><strong>Họ và tên:</strong> {overview.user.fullName}</p>
-            <p><strong>Email:</strong> {overview.user.email}</p>
-            <p><strong>Số điện thoại:</strong> {overview.user.phoneNumber || 'Chưa cập nhật'}</p>
-          </div>
-          <Link to="/account/profile" className="inline-block text-xs font-bold text-[#0D3B2E] hover:underline pt-1">
-            Cập nhật thông tin →
-          </Link>
-        </div>
-
-        <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs space-y-3">
-          <h3 className="text-sm font-black text-slate-900 flex items-center gap-2">
-            <MapPin className="w-4 h-4 text-[#0D3B2E]" /> Địa Chỉ Mặc Định
-          </h3>
-          {overview.defaultAddress ? (
-            <div className="text-xs space-y-1 text-slate-600">
-              <p className="font-bold text-slate-900">
-                {overview.defaultAddress.receiverName} · {overview.defaultAddress.phoneNumber}
-              </p>
-              <p>
-                {[overview.defaultAddress.street, overview.defaultAddress.ward, overview.defaultAddress.district, overview.defaultAddress.province]
-                  .filter(Boolean)
-                  .join(', ')}
-              </p>
-            </div>
-          ) : (
-            <p className="text-xs text-slate-400">Chưa có địa chỉ giao hàng được lưu.</p>
-          )}
-          <Link to="/account/addresses" className="inline-block text-xs font-bold text-[#0D3B2E] hover:underline pt-1">
-            Quản lý sổ địa chỉ →
-          </Link>
-        </div>
-      </div>
     </div>
   );
 };

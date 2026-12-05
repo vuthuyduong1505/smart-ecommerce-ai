@@ -33,13 +33,16 @@ public class ReservationExpirationWorker {
     private final OrderRepository orderRepository;
     private final InventoryService inventoryService;
     private final MongoTemplate mongoTemplate;
+    private final NotificationService notificationService;
 
     public ReservationExpirationWorker(OrderRepository orderRepository,
                                        InventoryService inventoryService,
-                                       MongoTemplate mongoTemplate) {
+                                       MongoTemplate mongoTemplate,
+                                       NotificationService notificationService) {
         this.orderRepository = orderRepository;
         this.inventoryService = inventoryService;
         this.mongoTemplate = mongoTemplate;
+        this.notificationService = notificationService;
     }
 
     /**
@@ -99,6 +102,15 @@ public class ReservationExpirationWorker {
                 inventoryService.releaseReservation(item.getProductId(), item.getQuantity());
             }
             log.info("Released inventory for expired order {}", order.getOrderCode());
+            if (order.getUserId() != null && notificationService != null) {
+                notificationService.createNotification(
+                        order.getUserId(),
+                        "Đơn hàng quá hạn #" + order.getOrderCode(),
+                        "Đơn hàng của bạn đã tự động hủy do quá thời gian chờ 15 phút.",
+                        "ORDER_STATUS",
+                        order.getId()
+                );
+            }
         } else {
             log.info("Order {} was already processed by another thread. Skipping release.", order.getOrderCode());
         }

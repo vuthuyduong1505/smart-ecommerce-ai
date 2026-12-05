@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import {
   CreditCard,
@@ -159,7 +159,7 @@ export const CheckoutPage: React.FC = () => {
             <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-xs">
               <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
                 <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
-                  <MapPin className="w-5 h-5 text-[#0D3B2E]" /> 1. Thông Tin Nhận Hàng
+                  <MapPin className="w-5 h-5 text-[#0D3B2E]" /> Thông Tin Nhận Hàng
                 </h2>
                 <Link to="/account/addresses" className="text-xs font-bold text-[#0D3B2E] hover:underline">
                   Quản lý sổ địa chỉ
@@ -253,36 +253,10 @@ export const CheckoutPage: React.FC = () => {
               </div>
             </div>
 
-            {/* 2. Payment Method */}
+            {/* 2. Items list preview */}
             <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-xs">
               <h2 className="text-base sm:text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
-                <CreditCard className="w-5 h-5 text-[#0D3B2E]" /> 2. Phương Thức Thanh Toán
-              </h2>
-
-              <div className="border-2 border-[#0D3B2E] bg-[#E6EFE3]/40 rounded-xl p-4 flex items-start gap-3.5">
-                <div className="mt-0.5 w-5 h-5 rounded-full border-2 border-[#0D3B2E] flex items-center justify-center shrink-0 bg-white">
-                  <div className="w-2.5 h-2.5 rounded-full bg-[#0D3B2E]" />
-                </div>
-                <div className="flex-1">
-                  <p className="font-bold text-slate-900 text-sm">
-                    Thanh toán khi nhận hàng (COD - Cash on Delivery)
-                  </p>
-                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                    Bạn chỉ phải thanh toán tiền mặt cho nhân viên giao hàng sau khi nhận và kiểm tra laptop.
-                  </p>
-                </div>
-                <Truck className="w-6 h-6 text-[#0D3B2E] shrink-0" />
-              </div>
-
-              <p className="text-xs text-slate-400 mt-3 italic">
-                * Các phương thức thanh toán trực tuyến (VNPAY, MoMo) đang trong lộ trình phát triển.
-              </p>
-            </div>
-
-            {/* 3. Items list preview */}
-            <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-xs">
-              <h2 className="text-base sm:text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
-                <Laptop className="w-5 h-5 text-[#0D3B2E]" /> 3. Danh Sách Sản Phẩm ({checkoutQty})
+                <Laptop className="w-5 h-5 text-[#0D3B2E]" /> Danh Sách Sản Phẩm ({checkoutQty})
               </h2>
 
               <div className="divide-y divide-slate-100">
@@ -315,6 +289,32 @@ export const CheckoutPage: React.FC = () => {
                   </div>
                 ))}
               </div>
+            </div>
+
+            {/* 3. Payment Method */}
+            <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-xs">
+              <h2 className="text-base sm:text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                <CreditCard className="w-5 h-5 text-[#0D3B2E]" /> Phương Thức Thanh Toán
+              </h2>
+
+              <div className="border-2 border-[#0D3B2E] bg-[#E6EFE3]/40 rounded-xl p-4 flex items-start gap-3.5">
+                <div className="mt-0.5 w-5 h-5 rounded-full border-2 border-[#0D3B2E] flex items-center justify-center shrink-0 bg-white">
+                  <div className="w-2.5 h-2.5 rounded-full bg-[#0D3B2E]" />
+                </div>
+                <div className="flex-1">
+                  <p className="font-bold text-slate-900 text-sm">
+                    Thanh toán khi nhận hàng (COD - Cash on Delivery)
+                  </p>
+                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                    Bạn chỉ phải thanh toán tiền mặt cho nhân viên giao hàng sau khi nhận và kiểm tra laptop.
+                  </p>
+                </div>
+                <Truck className="w-6 h-6 text-[#0D3B2E] shrink-0" />
+              </div>
+
+              <p className="text-xs text-slate-400 mt-3 italic">
+                * Các phương thức thanh toán trực tuyến (VNPAY, MoMo) đang trong lộ trình phát triển.
+              </p>
             </div>
           </div>
 

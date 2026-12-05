@@ -47,6 +47,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const updatedCart = await cartService.addToCart({ productId, quantity, variantSku, variantLabel });
       setCart(updatedCart);
+      showToast('Đã thêm sản phẩm vào giỏ hàng');
     } finally {
       setLoading(false);
     }
@@ -67,6 +68,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const updatedCart = await cartService.removeCartItem(productId);
       setCart(updatedCart);
+      showToast('Đã xóa sản phẩm khỏi giỏ hàng');
     } finally {
       setLoading(false);
     }
@@ -77,6 +79,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const updatedCart = await cartService.removeCartItems(productIds);
       setCart(updatedCart);
+      showToast('Đã xóa các sản phẩm đã chọn khỏi giỏ hàng');
     } finally {
       setLoading(false);
     }
@@ -87,9 +90,16 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const updatedCart = await cartService.clearCart();
       setCart(updatedCart);
+      showToast('Đã xóa toàn bộ giỏ hàng');
     } finally {
       setLoading(false);
     }
+  };
+
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3000);
   };
 
   const cartCount = cart ? cart.totalQuantity : 0;
@@ -109,6 +119,12 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }}
     >
       {children}
+      {toastMessage && (
+        <div className="fixed top-24 left-1/2 -translate-x-1/2 z-50 bg-[#0D3B2E] text-white px-5 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 border border-emerald-800 text-xs font-semibold whitespace-nowrap">
+          <span className="w-2 h-2 rounded-full bg-[#DCE8D8] shrink-0" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
     </CartContext.Provider>
   );
 };

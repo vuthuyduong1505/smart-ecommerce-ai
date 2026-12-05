@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import {
   Package,
   Search,
@@ -273,17 +273,44 @@ export const AdminOrdersPage: React.FC = () => {
                         {/* Order Status */}
                         <td className="py-4 px-4">
                           <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-800 border border-slate-200">
-                            {order.orderStatus}
+                            {({
+                              PENDING: 'Chờ xác nhận',
+                              CONFIRMED: 'Đã xác nhận',
+                              PROCESSING: 'Đang chuẩn bị hàng',
+                              SHIPPING: 'Đang giao hàng',
+                              SHIPPED: 'Đang giao hàng',
+                              DELIVERED: 'Đã giao hàng',
+                              CANCELLED: 'Đã hủy',
+                              EXPIRED: 'Hết hạn',
+                            } as Record<string, string>)[order.orderStatus] || order.orderStatus}
                           </span>
                         </td>
 
                         {/* Payment & Reservation */}
                         <td className="py-4 px-4 text-xs space-y-1">
                           <p>
-                            TT: <strong className={order.paymentStatus === 'PAID' ? 'text-emerald-600' : 'text-slate-600'}>{order.paymentStatus}</strong>
+                            TT:{' '}
+                            <strong className={order.paymentStatus === 'PAID' ? 'text-emerald-600' : 'text-slate-600'}>
+                              {({
+                                PAID: 'Đã thanh toán',
+                                UNPAID: 'Chưa thanh toán',
+                                REFUNDED: 'Đã hoàn tiền',
+                                FAILED: 'Thất bại',
+                                EXPIRED: 'Hết hạn',
+                              } as Record<string, string>)[order.paymentStatus] || order.paymentStatus}
+                            </strong>
                           </p>
                           <p className="text-slate-500">
-                            Kho: <strong>{order.reservationStatus}</strong>
+                            Kho:{' '}
+                            <strong>
+                              {({
+                                PENDING: 'Đang giữ hàng',
+                                RESERVED: 'Đã giữ hàng',
+                                CONFIRMED: 'Đã xác nhận',
+                                RELEASED: 'Đã hoàn kho',
+                                EXPIRED: 'Hết hạn giữ',
+                              } as Record<string, string>)[order.reservationStatus] || order.reservationStatus}
+                            </strong>
                           </p>
                         </td>
 

@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { useParams, Link, useLocation } from 'react-router-dom';
 import {
   Package,
@@ -150,10 +150,25 @@ export const OrderDetailPage: React.FC = () => {
                   {order.orderCode}
                 </span>
                 <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">
-                  {order.orderStatus}
+                  {({
+                    PENDING: 'Chờ xác nhận',
+                    CONFIRMED: 'Đã xác nhận',
+                    PROCESSING: 'Đang chuẩn bị hàng',
+                    SHIPPING: 'Đang giao hàng',
+                    SHIPPED: 'Đang giao hàng',
+                    DELIVERED: 'Đã giao hàng',
+                    CANCELLED: 'Đã hủy',
+                    EXPIRED: 'Hết hạn',
+                  } as Record<string, string>)[order.orderStatus] || order.orderStatus}
                 </span>
                 <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">
-                  {order.paymentStatus}
+                  {({
+                    PAID: 'Đã thanh toán',
+                    UNPAID: 'Chưa thanh toán',
+                    REFUNDED: 'Đã hoàn tiền',
+                    FAILED: 'Thất bại',
+                    EXPIRED: 'Hết hạn',
+                  } as Record<string, string>)[order.paymentStatus] || order.paymentStatus}
                 </span>
               </div>
               <p className="text-xs text-slate-400 mt-1 flex items-center gap-1">
@@ -207,7 +222,16 @@ export const OrderDetailPage: React.FC = () => {
                 <Clock className="w-3.5 h-3.5 text-[#0D3B2E]" /> Giữ hàng & Ghi chú
               </p>
               <p className="text-xs text-slate-700">
-                Giữ hàng: <strong>{order.reservationStatus}</strong>
+                Giữ hàng:{' '}
+                <strong>
+                  {{
+                    PENDING: 'Đang giữ hàng',
+                    RESERVED: 'Đã giữ hàng',
+                    CONFIRMED: 'Đã xác nhận',
+                    RELEASED: 'Đã hoàn kho',
+                    EXPIRED: 'Hết hạn giữ',
+                  }[order.reservationStatus] || order.reservationStatus}
+                </strong>
               </p>
               {order.notes && (
                 <p className="text-xs text-slate-600 italic mt-1 flex items-start gap-1">

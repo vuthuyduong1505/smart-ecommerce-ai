@@ -1,5 +1,5 @@
-﻿import React, { useState, useRef, useEffect } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import React, { useState, useRef, useEffect } from 'react';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Search,
   ShoppingCart,
@@ -15,7 +15,6 @@ import {
   MessageSquare,
   Heart,
   Bell,
-  LayoutGrid,
   MapPin,
   Truck,
   Scale,
@@ -40,15 +39,14 @@ const NAV_CATEGORIES = [
 
 export const Header: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
   const [keyword, setKeyword] = useState(searchParams.get('keyword') || '');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
-  const [catDropdownOpen, setCatDropdownOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
 
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const catDropdownRef = useRef<HTMLDivElement>(null);
 
   const { currentUser, isAuthenticated, isAdmin, logout } = useAuth();
   const { cartCount } = useCart();
@@ -59,9 +57,6 @@ export const Header: React.FC = () => {
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setUserDropdownOpen(false);
-      }
-      if (catDropdownRef.current && !catDropdownRef.current.contains(event.target as Node)) {
-        setCatDropdownOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -385,44 +380,51 @@ export const Header: React.FC = () => {
           </div>
         </div>
 
-        {/* Navigation Row 2 (VIVA style: All Categories + Horizontal Nav Links) */}
-        <div className="hidden md:flex items-center gap-6 py-2.5 border-t border-slate-100 text-xs font-semibold">
-          <div className="relative" ref={catDropdownRef}>
-            <button
-              onClick={() => setCatDropdownOpen(!catDropdownOpen)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0D3B2E] hover:bg-[#145341] text-white transition-colors cursor-pointer"
+        {/* Navigation Row 2 (Horizontal Nav Links) */}
+        <nav className="hidden md:flex items-center justify-between gap-2 py-2 border-t border-slate-100 text-xs lg:text-[13px] font-semibold">
+          {[
+            { label: 'Trang chủ', to: '/', active: location.pathname === '/' },
+            {
+              label: 'Tất cả sản phẩm',
+              to: '/products',
+              active: location.pathname === '/products' && !searchParams.get('categorySlug'),
+            },
+            {
+              label: 'Laptop Gaming',
+              to: '/products?categorySlug=laptop-gaming',
+              active: location.pathname === '/products' && searchParams.get('categorySlug') === 'laptop-gaming',
+            },
+            {
+              label: 'PC & Workstation',
+              to: '/products?categorySlug=pc',
+              active: location.pathname === '/products' && searchParams.get('categorySlug') === 'pc',
+            },
+            {
+              label: 'Màn hình',
+              to: '/products?categorySlug=monitor',
+              active: location.pathname === '/products' && searchParams.get('categorySlug') === 'monitor',
+            },
+            {
+              label: 'Linh kiện',
+              to: '/products?categorySlug=components',
+              active: location.pathname === '/products' && searchParams.get('categorySlug') === 'components',
+            },
+            { label: 'Tra cứu đơn', to: '/track-order', active: location.pathname === '/track-order' },
+            { label: 'Hỗ trợ', to: '/support', active: location.pathname === '/support' },
+          ].map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              className={`flex-1 text-center px-3 py-2 rounded-xl transition-colors whitespace-nowrap ${
+                item.active
+                  ? 'bg-[#0D3B2E] text-white shadow-xs'
+                  : 'text-slate-700 hover:bg-[#E6EFE3] hover:text-[#0D3B2E]'
+              }`}
             >
-              <LayoutGrid className="w-4 h-4" />
-              <span>Tất cả danh mục</span>
-              <ChevronDown className={`w-3.5 h-3.5 transition-transform ${catDropdownOpen ? 'rotate-180' : ''}`} />
-            </button>
-            {catDropdownOpen && (
-              <div className="absolute left-0 mt-2 w-60 bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-50">
-                {NAV_CATEGORIES.map((cat) => (
-                  <Link
-                    key={cat.slug}
-                    to={`/products?categorySlug=${cat.slug}`}
-                    onClick={() => setCatDropdownOpen(false)}
-                    className="block px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-[#E6EFE3] hover:text-[#0D3B2E] transition-colors"
-                  >
-                    {cat.label}
-                  </Link>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <nav className="flex items-center gap-5 text-slate-700">
-            <Link to="/" className="hover:text-[#0D3B2E] transition-colors">Trang chủ</Link>
-            <Link to="/products" className="hover:text-[#0D3B2E] transition-colors">Tất cả sản phẩm</Link>
-            <Link to="/products?categorySlug=laptop-gaming" className="hover:text-[#0D3B2E] transition-colors">Laptop Gaming</Link>
-            <Link to="/products?categorySlug=pc" className="hover:text-[#0D3B2E] transition-colors">PC & Workstation</Link>
-            <Link to="/products?categorySlug=monitor" className="hover:text-[#0D3B2E] transition-colors">Màn hình</Link>
-            <Link to="/products?categorySlug=components" className="hover:text-[#0D3B2E] transition-colors">Linh kiện</Link>
-            <Link to="/track-order" className="hover:text-[#0D3B2E] transition-colors">Tra cứu đơn</Link>
-            <Link to="/support" className="hover:text-[#0D3B2E] transition-colors">Hỗ trợ</Link>
-          </nav>
-        </div>
+              {item.label}
+            </Link>
+          ))}
+        </nav>
 
         {/* Mobile Search input */}
         <div className="md:hidden pb-3">

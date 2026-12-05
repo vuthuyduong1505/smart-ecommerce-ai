@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -8,10 +8,6 @@ import {
   Zap,
   ChevronRight,
   Share2,
-  FileText,
-  CheckCircle2,
-  Layers,
-  Package,
   Minus,
   Plus,
   Heart,
@@ -51,6 +47,15 @@ export const ProductDetailPage: React.FC = () => {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [buyQuantity, setBuyQuantity] = useState<number>(1);
   const [actionLoading, setActionLoading] = useState<boolean>(false);
+  const [activeSection, setActiveSection] = useState<'details' | 'specs' | 'reviews' | 'qa'>('details');
+
+  const scrollToSection = (id: 'details' | 'specs' | 'reviews' | 'qa') => {
+    setActiveSection(id);
+    const el = document.getElementById(`section-${id}`);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   useEffect(() => {
     const cleanSlug = slug ? slug.split('#')[0].split('?')[0].trim() : '';
@@ -79,6 +84,10 @@ export const ProductDetailPage: React.FC = () => {
           } catch (e: any) {
             data = await productService.getProductById(cleanSlug);
           }
+        }
+        if (data.status && data.status !== 'ACTIVE') {
+          setNotFound(true);
+          return;
         }
         setProduct(data);
         setSelectedVariant(data.variants && data.variants.length > 0 ? data.variants[0] : null);
@@ -225,26 +234,35 @@ export const ProductDetailPage: React.FC = () => {
         </div>
       )}
 
-      {/* Breadcrumbs */}
-      <div className="bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-          <nav className="flex items-center gap-2 text-xs text-slate-500 overflow-x-auto whitespace-nowrap">
-            <Link to="/" className="hover:text-[#0D3B2E] transition-colors">
-              Trang chủ
-            </Link>
-            <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-            <Link to="/products" className="hover:text-[#0D3B2E] transition-colors">
-              Laptop
-            </Link>
-            <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-            <span className="text-slate-900 font-semibold truncate max-w-xs sm:max-w-md">
-              {product.name}
-            </span>
-          </nav>
-        </div>
-      </div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-1">
+        {/* Breadcrumbs */}
+        <nav className="flex items-center gap-2 text-xs text-slate-500 overflow-x-auto whitespace-nowrap mb-2">
+          <Link to="/" className="hover:text-[#0D3B2E] transition-colors">
+            Trang chủ
+          </Link>
+          <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+          <Link
+            to={product.categorySlug ? `/products?categorySlug=${product.categorySlug}` : '/products'}
+            className="hover:text-[#0D3B2E] transition-colors"
+          >
+            {{
+              laptop: 'Laptop',
+              'laptop-gaming': 'Laptop Gaming',
+              'laptop-van-phong': 'Laptop Văn Phòng',
+              pc: 'PC & Máy Tính Bàn',
+              monitor: 'Màn Hình',
+              components: 'Linh Kiện Máy Tính',
+              accessories: 'Phụ Kiện',
+              tablet: 'Máy Tính Bảng',
+              phone: 'Điện Thoại',
+            }[product.categorySlug || ''] || product.categorySlug || 'Sản phẩm'}
+          </Link>
+          <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+          <span className="text-slate-900 font-semibold truncate max-w-xs sm:max-w-md">
+            {product.name}
+          </span>
+        </nav>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
         {/* Back Button */}
         <div className="mb-4">
           <button
@@ -304,25 +322,7 @@ export const ProductDetailPage: React.FC = () => {
                 </div>
               )}
 
-              {/* Technical / Catalog Attributes Note */}
-              <div className="mt-4 grid grid-cols-2 gap-2.5 text-xs text-slate-600">
-                <div className="flex items-center gap-2 p-3 bg-slate-50 rounded-xl border border-slate-100">
-                  <FileText className="w-4 h-4 text-slate-600 shrink-0" />
-                  <span className="font-medium text-[11px]">Thông số từ nhà sản xuất</span>
-                </div>
-                <div className="flex items-center gap-2 p-3 bg-slate-50 rounded-xl border border-slate-100">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span className="font-medium text-[11px]">Dữ liệu Catalog xác thực</span>
-                </div>
-                <div className="flex items-center gap-2 p-3 bg-slate-50 rounded-xl border border-slate-100">
-                  <Layers className="w-4 h-4 text-blue-600 shrink-0" />
-                  <span className="font-medium text-[11px]">Phân loại cấu hình chi tiết</span>
-                </div>
-                <div className="flex items-center gap-2 p-3 bg-slate-50 rounded-xl border border-slate-100">
-                  <Package className="w-4 h-4 text-amber-600 shrink-0" />
-                  <span className="font-medium text-[11px]">Số lượng kho thực tế</span>
-                </div>
-              </div>
+
             </div>
 
             {/* Right: Info & Pricing */}
@@ -333,7 +333,7 @@ export const ProductDetailPage: React.FC = () => {
                   {product.brandName}
                 </span>
                 <span className="text-xs text-slate-400 font-mono">
-                  Mã SKU: {product.sku}
+                  Mã SP: {product.sku}
                 </span>
               </div>
 
@@ -343,7 +343,7 @@ export const ProductDetailPage: React.FC = () => {
               </h1>
 
               {/* Stock status badge */}
-              <div className="flex items-center gap-4 mb-6">
+              <div className="flex items-center gap-4 mb-5">
                 {product.inStock ? (
                   <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
                     <CheckCircle className="w-4 h-4 text-emerald-600" />
@@ -355,34 +355,23 @@ export const ProductDetailPage: React.FC = () => {
                     Tạm hết hàng
                   </div>
                 )}
-                <span className="text-xs text-slate-400">|</span>
-                <span className="text-xs text-slate-500">
-                  Phân loại: <strong className="text-slate-700 font-semibold">{product.categorySlug}</strong>
-                </span>
               </div>
 
-              {/* Price Block */}
-              <div className="bg-slate-50/80 p-5 rounded-2xl border border-slate-200/80 mb-5">
-                <div className="text-xs text-slate-500 font-medium mb-1">Giá bán niêm yết:</div>
-                <div className="flex items-baseline flex-wrap gap-3">
-                  <span className="text-3xl sm:text-4xl font-extrabold text-[#0D3B2E] tabular-nums">
-                    {formatCurrency(selectedVariant?.salePrice ?? product.salePrice)}
+              {/* Price Block (VIVA style) */}
+              <div className="flex items-baseline flex-wrap gap-3 mb-6">
+                <span className="text-3xl sm:text-4xl font-extrabold text-red-600 tabular-nums">
+                  {formatCurrency(selectedVariant?.salePrice ?? product.salePrice)}
+                </span>
+                {(selectedVariant?.listPrice ?? product.listPrice) > (selectedVariant?.salePrice ?? product.salePrice) && (
+                  <span className="text-base text-slate-400 line-through font-medium tabular-nums">
+                    {formatCurrency(selectedVariant?.listPrice ?? product.listPrice)}
                   </span>
-                  {(selectedVariant?.listPrice ?? product.listPrice) > (selectedVariant?.salePrice ?? product.salePrice) && (
-                    <span className="text-base text-slate-400 line-through font-medium tabular-nums">
-                      {formatCurrency(selectedVariant?.listPrice ?? product.listPrice)}
-                    </span>
-                  )}
-                  {discountPercent != null && discountPercent > 0 && (
-                    <span className="bg-[#DCE8D8] text-[#0D3B2E] text-xs font-bold px-2 py-0.5 rounded-md">
-                      Tiết kiệm {discountPercent}%
-                    </span>
-                  )}
-                </div>
-                <div className="text-xs text-slate-400 mt-2 flex items-center gap-3">
-                  <span>* Đã bao gồm VAT & Bảo hành chính hãng.</span>
-                  {product.soldCount ? <span>· Đã bán {product.soldCount} sản phẩm</span> : null}
-                </div>
+                )}
+                {discountPercent != null && discountPercent > 0 && (
+                  <span className="bg-red-50 text-red-600 text-xs font-bold px-2.5 py-0.5 rounded-full">
+                    Tiết kiệm {discountPercent}%
+                  </span>
+                )}
               </div>
 
               {/* Variants Selector */}
@@ -419,69 +408,9 @@ export const ProductDetailPage: React.FC = () => {
                 </div>
               )}
 
-              {/* Key Specs Highlights */}
-              {product.attributes && (
-                <div className="mb-6">
-                  <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2.5">
-                    Tóm tắt cấu hình chính:
-                  </h3>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
-                    {product.attributes.cpu?.model && (
-                      <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200">
-                        <span className="text-slate-400 block text-[10px] uppercase font-bold">CPU</span>
-                        <span className="font-semibold text-slate-800 line-clamp-1">{product.attributes.cpu.model}</span>
-                      </div>
-                    )}
-                    {product.attributes.ram?.capacityGb && (
-                      <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200">
-                        <span className="text-slate-400 block text-[10px] uppercase font-bold">RAM</span>
-                        <span className="font-semibold text-slate-800">
-                          {product.attributes.ram.capacityGb} GB {product.attributes.ram.ramType || ''}
-                        </span>
-                      </div>
-                    )}
-                    {product.attributes.storage?.capacityGb && (
-                      <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200">
-                        <span className="text-slate-400 block text-[10px] uppercase font-bold">Ổ cứng</span>
-                        <span className="font-semibold text-slate-800">
-                          {product.attributes.storage.capacityGb >= 1000
-                            ? `${product.attributes.storage.capacityGb / 1000} TB`
-                            : `${product.attributes.storage.capacityGb} GB`} {product.attributes.storage.storageType || ''}
-                        </span>
-                      </div>
-                    )}
-                    {product.attributes.gpu?.model && (
-                      <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200">
-                        <span className="text-slate-400 block text-[10px] uppercase font-bold">GPU</span>
-                        <span className="font-semibold text-slate-800 line-clamp-1">{product.attributes.gpu.model}</span>
-                      </div>
-                    )}
-                    {product.attributes.display?.sizeInches && (
-                      <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200">
-                        <span className="text-slate-400 block text-[10px] uppercase font-bold">Màn hình</span>
-                        <span className="font-semibold text-slate-800">
-                          {product.attributes.display.sizeInches}" {product.attributes.display.resolution || ''}
-                        </span>
-                      </div>
-                    )}
-                    {product.attributes.physical?.weightKg && (
-                      <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200">
-                        <span className="text-slate-400 block text-[10px] uppercase font-bold">Trọng lượng</span>
-                        <span className="font-semibold text-slate-800">
-                          {product.attributes.physical.weightKg} kg
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
 
-              {/* Short Description */}
-              {product.shortDescription && (
-                <div className="mb-6 text-sm text-slate-600 leading-relaxed bg-slate-50/50 p-4 rounded-xl border border-slate-100">
-                  {product.shortDescription}
-                </div>
-              )}
+
+
 
               {/* Quantity Selector & Action Buttons */}
               <div className="mt-auto pt-4 space-y-3">
@@ -518,16 +447,16 @@ export const ProductDetailPage: React.FC = () => {
                     type="button"
                     onClick={handleAddToCart}
                     disabled={!product.inStock || actionLoading}
-                    className="flex-1 py-3.5 px-6 rounded-xl font-bold border-2 border-[#0D3B2E] text-[#0D3B2E] hover:bg-[#E6EFE3] transition-all flex items-center justify-center gap-2 disabled:border-slate-300 disabled:text-slate-400 disabled:bg-slate-100 disabled:cursor-not-allowed"
+                    className="flex-1 py-3.5 px-4 rounded-xl font-bold border-2 border-[#0D3B2E] text-[#0D3B2E] hover:bg-[#E6EFE3] transition-all flex items-center justify-center gap-2 whitespace-nowrap disabled:border-slate-300 disabled:text-slate-400 disabled:bg-slate-100 disabled:cursor-not-allowed"
                   >
-                    <ShoppingCart className="w-5 h-5" />
+                    <ShoppingCart className="w-5 h-5 shrink-0" />
                     <span>{actionLoading ? 'Đang thêm...' : 'Thêm vào giỏ hàng'}</span>
                   </button>
                   <button
                     type="button"
                     onClick={handleBuyNow}
                     disabled={!product.inStock || actionLoading}
-                    className="flex-1 py-3.5 px-6 rounded-xl font-bold bg-[#0D3B2E] hover:bg-[#145341] text-white shadow-lg shadow-rose-600/25 transition-all flex items-center justify-center gap-2 disabled:bg-slate-300 disabled:shadow-none disabled:cursor-not-allowed"
+                    className="flex-1 py-3.5 px-5 rounded-xl font-bold bg-[#0D3B2E] hover:bg-[#145341] text-white shadow-lg shadow-emerald-950/20 transition-all flex items-center justify-center gap-2 whitespace-nowrap disabled:bg-slate-300 disabled:shadow-none disabled:cursor-not-allowed"
                   >
                     <Zap className="w-5 h-5" />
                     <span>Mua ngay</span>
@@ -590,16 +519,40 @@ export const ProductDetailPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Detailed Specs & Description Section - Optimized Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left Column (Wide): Full Specifications Table */}
-          <div className="lg:col-span-7">
-            <ProductSpecTable attributes={product.attributes} />
-          </div>
+        {/* VIVA Style: Left Sticky Sidebar + Right Stacked Content Cards */}
+        <div className="flex flex-col lg:flex-row gap-6 items-start">
+          {/* Left Sticky Sidebar */}
+          <aside className="w-full lg:w-60 shrink-0 lg:sticky lg:top-28 bg-white rounded-2xl border border-slate-200/80 p-2 shadow-xs">
+            <nav className="flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible">
+              {[
+                { id: 'details', label: 'Chi tiết sản phẩm' },
+                { id: 'specs', label: 'Thông số kỹ thuật' },
+                { id: 'reviews', label: 'Đánh giá sản phẩm' },
+                { id: 'qa', label: 'Hỏi & Đáp' },
+              ].map((tab) => {
+                const isActive = activeSection === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => scrollToSection(tab.id as typeof activeSection)}
+                    className={`text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-sm transition-colors whitespace-nowrap ${
+                      isActive
+                        ? 'bg-[#E6EFE3] text-[#0D3B2E] font-bold border-l-4 border-[#0D3B2E]'
+                        : 'text-slate-600 hover:bg-slate-50 hover:text-[#0D3B2E] font-medium'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </nav>
+          </aside>
 
-          {/* Right Column: Full Description & Tags */}
-          <div className="lg:col-span-5 space-y-6">
-            <div className="bg-white rounded-3xl border border-slate-200/80 p-6 lg:p-7 shadow-xs">
+          {/* Right Main Content */}
+          <div className="flex-1 min-w-0 w-full space-y-6">
+            {/* 1. Product Details */}
+            <section id="section-details" className="scroll-mt-28 bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs">
               <h2 className="text-lg font-bold text-slate-900 mb-4 pb-3 border-b border-slate-100">
                 Đặc điểm nổi bật & Mô tả sản phẩm
               </h2>
@@ -608,37 +561,41 @@ export const ProductDetailPage: React.FC = () => {
                   <div className="whitespace-pre-line">{product.description}</div>
                 ) : (
                   <p>
-                    Sản phẩm <strong>{product.name}</strong> thuộc phân khúc laptop chính hãng của thương hiệu <strong>{product.brandName}</strong>. Các thông số phần cứng được thể hiện chi tiết tại bảng cấu hình bên cạnh, phản ánh chính xác dữ liệu từ Catalog hệ thống.
+                    Sản phẩm <strong>{product.name}</strong> thuộc phân khúc chính hãng của thương hiệu <strong>{product.brandName}</strong>. Các thông số phần cứng được thể hiện chi tiết tại bảng cấu hình bên dưới, phản ánh chính xác dữ liệu từ Catalog hệ thống.
                   </p>
                 )}
               </div>
 
-              {/* Product Tags */}
               {product.tags && product.tags.length > 0 && (
-                <div className="mt-6 pt-4 border-t border-slate-100">
-                  <span className="text-xs font-semibold text-slate-400 block mb-2">Thẻ từ khóa:</span>
-                  <div className="flex flex-wrap gap-2">
-                    {product.tags.map((tag, idx) => (
-                      <span
-                        key={idx}
-                        className="px-2.5 py-1 bg-slate-100 text-slate-600 rounded-md text-xs font-medium"
-                      >
-                        #{tag}
-                      </span>
-                    ))}
-                  </div>
+                <div className="mt-5 pt-4 border-t border-slate-100 flex items-center flex-wrap gap-2">
+                  <span className="text-xs font-semibold text-slate-400 mr-1">Từ khóa:</span>
+                  {product.tags.map((tag, idx) => (
+                    <span
+                      key={idx}
+                      className="px-2.5 py-1 bg-[#F4F7F4] text-[#0D3B2E] rounded-md text-xs font-medium"
+                    >
+                      #{tag}
+                    </span>
+                  ))}
                 </div>
               )}
-            </div>
+            </section>
+
+            {/* 2. Specifications */}
+            <section id="section-specs" className="scroll-mt-28">
+              <ProductSpecTable attributes={product.attributes} />
+            </section>
+
+            {/* 3. Reviews */}
+            <section id="section-reviews" className="scroll-mt-28">
+              <ProductReviewSection productId={product.id} productName={product.name} />
+            </section>
+
+            {/* 4. Q&A */}
+            <section id="section-qa" className="scroll-mt-28">
+              <ProductQuestionSection productId={product.id} productName={product.name} />
+            </section>
           </div>
-        </div>
-
-        {/* Product Reviews & Rating Summary */}
-        <ProductReviewSection productId={product.id} productName={product.name} />
-
-        {/* Product Q&A */}
-        <div className="mt-8">
-          <ProductQuestionSection productId={product.id} productName={product.name} />
         </div>
 
         {/* Related Products (You May Also Like) */}

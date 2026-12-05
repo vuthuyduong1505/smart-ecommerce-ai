@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -9,15 +9,29 @@ import {
   MessageSquare,
   Bell,
   LogOut,
+  ArrowRight,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useWishlist } from '../../contexts/WishlistContext';
+import { productService } from '../../services/productService';
+import type { Product } from '../../types/product';
+import { ProductCard } from '../product/ProductCard';
 
 export const AccountLayout: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { currentUser, logout } = useAuth();
-  const { wishlistCount } = useWishlist();
+  const { wishlistCount, wishlist } = useWishlist();
+  const [recommendedProducts, setRecommendedProducts] = useState<Product[]>([]);
+  const isWishlistPage = location.pathname.includes('/account/wishlist');
+
+  useEffect(() => {
+    if (!isWishlistPage) return;
+    productService
+      .getProducts({ page: 0, size: 8 })
+      .then((res) => setRecommendedProducts(res.content || []))
+      .catch(() => {});
+  }, [isWishlistPage]);
 
   const handleLogout = async () => {
     await logout();
@@ -37,7 +51,8 @@ export const AccountLayout: React.FC = () => {
   const initial = currentUser?.fullName?.charAt(0).toUpperCase() || 'U';
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start py-2">
+    <div className="py-2">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       {/* Sidebar */}
       <aside className="lg:col-span-3 bg-white rounded-3xl border border-slate-200/80 p-5 shadow-xs space-y-5">
         <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
@@ -95,6 +110,33 @@ export const AccountLayout: React.FC = () => {
       <div className="lg:col-span-9 min-w-0">
         <Outlet />
       </div>
+      </div>
+
+      {/* Full-width Có Thể Bạn Sẽ Thích on Wishlist page */}
+      {isWishlistPage && recommendedProducts.length > 0 && (
+        <section className="mt-10 pt-8 border-t border-slate-200/70">
+          <div className="flex items-center justify-between mb-5">
+            <h2 className="text-xl sm:text-2xl font-black text-slate-900">
+              Có Thể Bạn Sẽ Thích
+            </h2>
+            <Link
+              to="/products"
+              className="text-xs font-bold text-[#0D3B2E] hover:underline flex items-center gap-1"
+            >
+              <span>Xem tất cả</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {recommendedProducts
+              .filter((p) => !(wishlist?.items || []).some((item) => item.product.id === p.id))
+              .slice(0, 4)
+              .map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 };

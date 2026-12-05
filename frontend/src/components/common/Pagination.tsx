@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface PaginationProps {
@@ -12,7 +12,6 @@ interface PaginationProps {
 export const Pagination: React.FC<PaginationProps> = ({
   currentPage,
   totalPages,
-  totalElements,
   onPageChange,
   className = '',
 }) => {
@@ -50,15 +49,7 @@ export const Pagination: React.FC<PaginationProps> = ({
   };
 
   return (
-    <div className={`flex flex-col sm:flex-row items-center justify-between gap-4 py-6 ${className}`}>
-      {totalElements != null && (
-        <p className="text-sm text-slate-500">
-          Hiển thị trang <span className="font-semibold text-slate-900">{currentPage + 1}</span> /{' '}
-          <span className="font-semibold text-slate-900">{totalPages}</span> (Tổng{' '}
-          <span className="font-semibold text-slate-900">{totalElements}</span> sản phẩm)
-        </p>
-      )}
-
+    <div className={`flex items-center justify-center py-6 ${className}`}>
       <div className="flex items-center gap-1.5">
         <button
           onClick={() => onPageChange(currentPage - 1)}
