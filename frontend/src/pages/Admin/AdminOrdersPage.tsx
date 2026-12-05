@@ -109,15 +109,12 @@ export const AdminOrdersPage: React.FC = () => {
   };
 
   return (
-    <div className="bg-slate-50 min-h-screen py-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="bg-slate-50 min-h-screen pt-0 pb-6">
+      <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E6EFE3] text-[#0D3B2E] text-xs font-semibold uppercase tracking-wider mb-2">
-              <Shield className="w-3.5 h-3.5" /> Quản trị viên
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+            <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
               <Package className="w-8 h-8 text-[#0D3B2E]" /> Quản Lý Đơn Hàng
             </h1>
             <p className="text-sm text-slate-500 mt-1">
@@ -161,21 +158,21 @@ export const AdminOrdersPage: React.FC = () => {
         )}
 
         {/* Filter bar */}
-        <div className="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200/80 mb-6 flex flex-col md:flex-row gap-3">
-          <form onSubmit={handleSearch} className="flex-1 flex gap-2">
-            <div className="relative flex-1">
-              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+        <div className="mb-5 flex flex-wrap items-center gap-3">
+          <form onSubmit={handleSearch} className="flex items-center gap-2 w-full sm:w-auto">
+            <div className="relative w-full sm:w-72">
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Tìm theo mã đơn hàng hoặc tên khách hàng..."
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-hidden focus:ring-2 focus:ring-rose-500/20 focus:border-[#0D3B2E]"
+                placeholder="Tìm theo mã đơn, tên khách..."
+                className="w-full pl-9 pr-4 py-2 rounded-xl bg-white border border-slate-200 text-xs shadow-2xs focus:outline-hidden focus:border-[#0D3B2E]"
               />
             </div>
             <button
               type="submit"
-              className="px-4 py-2.5 bg-[#0D3B2E] hover:bg-[#145341] text-white font-medium text-sm rounded-xl transition-colors shrink-0"
+              className="px-4 py-2 bg-[#0D3B2E] hover:bg-[#145341] text-white font-semibold text-xs rounded-xl transition-colors shrink-0"
             >
               Tìm
             </button>
