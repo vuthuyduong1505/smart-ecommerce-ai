@@ -21,6 +21,7 @@ import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 import { ErrorState } from '../../components/common/ErrorState';
 import { productService } from '../../services/productService';
 import { brandService } from '../../services/brandService';
+import { aiService } from '../../services/aiService';
 import { useAuth } from '../../contexts/AuthContext';
 import type { Product } from '../../types/product';
 import type { Brand } from '../../types/brand';
@@ -40,6 +41,7 @@ export const HomePage: React.FC = () => {
   const { isAuthenticated } = useAuth();
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
   const [newArrivals, setNewArrivals] = useState<Product[]>([]);
+  const [recommendedProducts, setRecommendedProducts] = useState<Product[]>([]);
   const [brands, setBrands] = useState<Brand[]>([]);
 
   const [loading, setLoading] = useState(true);
@@ -68,6 +70,21 @@ export const HomePage: React.FC = () => {
   useEffect(() => {
     loadData();
   }, []);
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setRecommendedProducts([]);
+      return;
+    }
+    aiService
+      .getRecommendations(5)
+      .then((res) => {
+        if (res.products && res.products.length > 0) {
+          setRecommendedProducts(res.products);
+        }
+      })
+      .catch(() => {});
+  }, [isAuthenticated]);
 
 
 
@@ -106,7 +123,7 @@ export const HomePage: React.FC = () => {
       {!loading && !error && (
         <>
           {/* 3a. Có Thể Bạn Sẽ Thích (Only when logged in, placed before Sản Phẩm Nổi Bật) */}
-          {isAuthenticated && newArrivals.length > 0 && (
+          {isAuthenticated && (recommendedProducts.length > 0 || newArrivals.length > 0) && (
             <section>
               <div className="flex items-center justify-between mb-6">
                 <div>
@@ -114,7 +131,7 @@ export const HomePage: React.FC = () => {
                     Có Thể Bạn Sẽ Thích
                   </h2>
                   <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-                    Gợi ý sản phẩm phù hợp với nhu cầu của bạn
+                    Gợi ý cá nhân hóa bằng AI dựa trên nhu cầu của bạn
                   </p>
                 </div>
                 <Link
@@ -127,9 +144,11 @@ export const HomePage: React.FC = () => {
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-                {newArrivals.slice(0, 5).map((product) => (
-                  <ProductCard key={product.id} product={product} />
-                ))}
+                {(recommendedProducts.length > 0 ? recommendedProducts : newArrivals)
+                  .slice(0, 5)
+                  .map((product) => (
+                    <ProductCard key={product.id} product={product} />
+                  ))}
               </div>
             </section>
           )}

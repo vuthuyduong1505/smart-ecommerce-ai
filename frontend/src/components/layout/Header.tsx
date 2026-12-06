@@ -41,7 +41,7 @@ export const Header: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
-  const [keyword, setKeyword] = useState(searchParams.get('keyword') || '');
+  const [keyword, setKeyword] = useState(searchParams.get('keyword') || searchParams.get('aiQuery') || '');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -75,7 +75,13 @@ export const Header: React.FC = () => {
     e.preventDefault();
     const trimmed = keyword.trim();
     if (trimmed) {
-      navigate(`/products?keyword=${encodeURIComponent(trimmed)}`);
+      // Đã đăng nhập + câu tìm dài (>= 4 từ) -> dùng Tìm kiếm AI; từ khóa ngắn vẫn tìm thường.
+      const wordCount = trimmed.split(/\s+/).length;
+      if (isAuthenticated && wordCount >= 4) {
+        navigate(`/products?aiQuery=${encodeURIComponent(trimmed)}`);
+      } else {
+        navigate(`/products?keyword=${encodeURIComponent(trimmed)}`);
+      }
     } else {
       navigate('/products');
     }

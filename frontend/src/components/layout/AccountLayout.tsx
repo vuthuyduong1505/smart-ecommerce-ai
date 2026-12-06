@@ -14,6 +14,7 @@ import {
 import { useAuth } from '../../contexts/AuthContext';
 import { useWishlist } from '../../contexts/WishlistContext';
 import { productService } from '../../services/productService';
+import { aiService } from '../../services/aiService';
 import type { Product } from '../../types/product';
 import { ProductCard } from '../product/ProductCard';
 
@@ -27,11 +28,22 @@ export const AccountLayout: React.FC = () => {
 
   useEffect(() => {
     if (!isWishlistPage) return;
-    productService
-      .getProducts({ page: 0, size: 8 })
-      .then((res) => setRecommendedProducts(res.content || []))
-      .catch(() => {});
-  }, [isWishlistPage]);
+    aiService
+      .getRecommendations(4)
+      .then((res) => {
+        if (res.products && res.products.length > 0) {
+          setRecommendedProducts(res.products);
+          return;
+        }
+        return productService.getProducts({ page: 0, size: 8 }).then((fallback) => setRecommendedProducts(fallback.content || []));
+      })
+      .catch(() => {
+        productService
+          .getProducts({ page: 0, size: 8 })
+          .then((fallback) => setRecommendedProducts(fallback.content || []))
+          .catch(() => {});
+      });
+  }, [isWishlistPage, wishlistCount]);
 
   const handleLogout = async () => {
     await logout();

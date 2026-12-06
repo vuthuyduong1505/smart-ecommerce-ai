@@ -1,4 +1,5 @@
 import React from 'react';
+import { AiAdvisorWidget } from './components/ai/AiAdvisorWidget';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import { CartProvider } from './contexts/CartContext';
@@ -98,6 +99,7 @@ export const App: React.FC = () => {
                   </Route>
                 </Route>
               </Routes>
+              <AiAdvisorWidget />
             </CompareProvider>
           </WishlistProvider>
         </CartProvider>

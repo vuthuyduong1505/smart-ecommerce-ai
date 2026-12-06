@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { SlidersHorizontal, X } from 'lucide-react';
+import { SlidersHorizontal, X, Sparkles } from 'lucide-react';
 import { ProductCard } from '../../components/product/ProductCard';
 import { ProductFilter, PRICE_RANGES } from '../../components/product/ProductFilter';
 import { ProductSort } from '../../components/product/ProductSort';
@@ -9,6 +9,7 @@ import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 import { ErrorState } from '../../components/common/ErrorState';
 import { EmptyState } from '../../components/common/EmptyState';
 import { productService } from '../../services/productService';
+import { aiService } from '../../services/aiService';
 import { categoryService } from '../../services/categoryService';
 import { brandService } from '../../services/brandService';
 import type { Product, ProductFilterParams } from '../../types/product';
@@ -20,6 +21,7 @@ export const ProductListPage: React.FC = () => {
 
   // Filter state synced with URL
   const keyword = searchParams.get('keyword') || '';
+  const aiQuery = searchParams.get('aiQuery') || '';
   const categorySlug = searchParams.get('categorySlug') || '';
   const brandName = searchParams.get('brandName') || '';
   const useCase = searchParams.get('useCase') || '';
@@ -42,6 +44,7 @@ export const ProductListPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+  const [aiSearchActive, setAiSearchActive] = useState(false);
 
   // Load Categories & Brands metadata once
   useEffect(() => {
@@ -69,9 +72,26 @@ export const ProductListPage: React.FC = () => {
   const fetchProducts = useCallback(async () => {
     setLoading(true);
     setError(null);
+    setAiSearchActive(false);
     try {
+      // Tìm kiếm AI: kết quả đã được xếp hạng theo ngữ nghĩa nên không áp bộ lọc/sắp xếp/phân trang khác.
+      if (aiQuery) {
+        try {
+          const ai = await aiService.smartSearch(aiQuery, 24);
+          if (ai.products && ai.products.length > 0) {
+            setProducts(ai.products);
+            setTotalElements(ai.products.length);
+            setTotalPages(1);
+            setAiSearchActive(true);
+            return;
+          }
+        } catch {
+          // AI lỗi -> rơi xuống tìm kiếm thường bên dưới
+        }
+      }
+
       const filterParams: ProductFilterParams = {
-        keyword: keyword || undefined,
+        keyword: keyword || aiQuery || undefined,
         categorySlug: categorySlug || undefined,
         brandName: brandName || undefined,
         useCase: useCase || undefined,
@@ -104,7 +124,7 @@ export const ProductListPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [keyword, categorySlug, brandName, useCase, activePriceRange, onlyInStock, page, sortBy, sortDirection]);
+  }, [keyword, aiQuery, categorySlug, brandName, useCase, activePriceRange, onlyInStock, page, sortBy, sortDirection]);
 
   useEffect(() => {
     fetchProducts();
@@ -161,7 +181,7 @@ export const ProductListPage: React.FC = () => {
   };
 
   const hasActiveFilters = Boolean(
-    keyword || categorySlug || brandName || useCase || (priceRangeKey && priceRangeKey !== 'ALL') || onlyInStock
+    keyword || aiQuery || categorySlug || brandName || useCase || (priceRangeKey && priceRangeKey !== 'ALL') || onlyInStock
   );
 
   return (
@@ -210,6 +230,17 @@ export const ProductListPage: React.FC = () => {
                   Kết quả cho: <span className="text-[#0D3B2E] font-bold">"{keyword}"</span>
                 </span>
               )}
+
+              {aiQuery && (
+                <span className="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                  {aiSearchActive && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#0D3B2E] text-white text-[10px] font-bold">
+                      <Sparkles className="w-3 h-3 text-[#DCE8D8]" /> Tìm bằng AI
+                    </span>
+                  )}
+                  <span>Kết quả cho: <span className="text-[#0D3B2E] font-bold">"{aiQuery}"</span></span>
+                </span>
+              )}
             </div>
 
             {/* Sort component */}
@@ -226,6 +257,15 @@ export const ProductListPage: React.FC = () => {
           {hasActiveFilters && (
             <div className="flex flex-wrap items-center gap-2 p-3 bg-white rounded-xl border border-slate-200/80 shadow-2xs">
               <span className="text-xs font-semibold text-slate-500">Đang lọc theo:</span>
+
+              {aiQuery && (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-800 text-xs font-medium">
+                  Tìm kiếm: <strong>{aiQuery}</strong>
+                  <button onClick={() => updateParams({ aiQuery: null })} className="hover:text-[#0D3B2E]">
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </span>
+              )}
 
               {keyword && (
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-800 text-xs font-medium">

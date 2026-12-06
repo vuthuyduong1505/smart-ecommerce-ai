@@ -6,7 +6,7 @@ import {
   RefreshCw,
   AlertCircle,
   CheckCircle,
-  Shield,
+  Shield as _Shield,
 } from 'lucide-react';
 import { orderService } from '../../services/orderService';
 import type { OrderResponse } from '../../types/order';
