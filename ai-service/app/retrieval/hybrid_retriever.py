@@ -42,13 +42,33 @@ def extract_budget_vnd(query: str) -> tuple[int | None, int | None]:
     return None, None
 
 
+def _extract_category_slugs(query: str) -> set[str] | None:
+    q = strip_accents(query.lower())
+    if "laptop gaming" in q:
+        return {"laptop-gaming"}
+    if "laptop" in q:
+        return {"laptop", "laptop-gaming", "laptop-van-phong"}
+    if "man hinh" in q or "monitor" in q:
+        return {"monitor"}
+    if any(k in q for k in ("ban phim", "chuot", "tai nghe", "phu kien")):
+        return {"accessories"}
+    if any(k in q for k in ("ssd", "ram", "card", "vga", "linh kien")):
+        return {"components"}
+    if any(k in q for k in ("pc", "workstation", "may tinh ban")):
+        return {"pc"}
+    return None
+
+
 async def retrieve_candidates(query: str, limit: int = 12) -> list[dict[str, Any]]:
-    """Hybrid retrieval: lọc cứng (đang bán, còn hàng, ngân sách) rồi xếp hạng bằng ngữ nghĩa + từ khóa."""
+    """Hybrid retrieval: lọc cứng (đang bán, còn hàng, danh mục, ngân sách) rồi xếp hạng bằng ngữ nghĩa + từ khóa."""
     products = get_active_products(in_stock_only=True)
     min_price, max_price = extract_budget_vnd(query)
+    cat_slugs = _extract_category_slugs(query)
 
     filtered = []
     for p in products:
+        if cat_slugs and p.get("categorySlug", "") not in cat_slugs:
+            continue
         price = to_number(p.get("salePrice"))
         if min_price is not None and price < min_price:
             continue
